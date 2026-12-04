@@ -84,6 +84,23 @@ la raison. Cette table n'est pas lisible publiquement : quelqu'un tranche, puis 
 
 Le serveur MCP (partie 06) lira `data/museum.json` en local, ou Supabase si `SUPABASE_URL` est défini.
 
+## Future Museum 2046 (dépôt d'Ayoub)
+
+Le dépôt `ayoubbenabide0-debug/future-museum-2046` ne contient pas de dump : son backend lit une base
+Supabase avec quatre tables. Le schéma est reconstitué dans
+`supabase/reference/future-museum-2046-schema.sql` et branché sur la fondation par
+`supabase/migrations/20261204010000_future_museum_compat.sql` :
+
+| Table d'origine | Dans NEXUS 0646 |
+|---|---|
+| `eres` | `public.eres` (déjà créée, mêmes `annee_debut` / `annee_fin`) |
+| `jalons` | vue `public.jalons` sur `public.donnees` (`annee`, `titre`, `description`, `categorie`) |
+| `competences_vertes` | `public.competences_vertes` (`ordre`, `competence`, `description`, `niveau` : `parfaite` ou `extra`) |
+| `plan_action` | `public.plan_action` (`etape`, `titre`, `description`) |
+
+Les deux tables GreenSkill sont créées vides. **Aucune ligne n'est inventée** : pour importer les
+données réelles, il faut un export SQL des quatre tables, ou `SUPABASE_URL` + `SUPABASE_ANON_KEY`.
+
 ## Mise en route
 
 1. Créer un projet Supabase.
