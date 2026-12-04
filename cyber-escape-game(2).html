@@ -1,0 +1,1795 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyber Escape · La Boîte Piégée — NEXUS 0646</title>
+<style>
+:root{--k:1;--s:1}
+/* ── base ── */
+:root{--bg:#0b0c18;--panel:#14152a;--ink:#e8e9f5;--dim:#8a8db0;--ok:#3bffb0;
+  --alert:#ff4757;--gold:#ffe066;--accent:#5f7cff;
+  --mono:ui-monospace,Menlo,Consolas,monospace}
+
+*{box-sizing:border-box}
+
+button{font-family:inherit;cursor:pointer}
+
+.btn{background:var(--accent);border:none;color:#fff;border-radius:8px;
+  padding:.55rem 1rem;font-size:.85rem}
+
+.btn.ghost{background:transparent;border:1px solid #2e3160;color:var(--dim)}
+
+.btn.ok{background:var(--ok);color:#06281a;font-weight:700}
+
+.btn.danger{background:var(--alert);font-weight:700}
+
+
+/* ════════ CINÉMATIQUE ════════ */
+#cine{position:fixed;inset:0;z-index:40}
+
+#cine .cbar{position:absolute;left:0;right:0;height:12vh;background:#000;
+  transition:transform .7s ease}
+
+#cine .cbar.top{top:0;transform:translateY(-100%)}
+
+#cine .cbar.bot{bottom:0;transform:translateY(100%)}
+
+#cine.run .cbar{transform:translateY(0)}
+
+#cine.out{opacity:0;pointer-events:none;transition:opacity .8s ease}
+
+#cine.out .cbar.top{transform:translateY(-100%)}
+
+#cine.out .cbar.bot{transform:translateY(100%)}
+
+#cine-cap{position:absolute;bottom:14vh;left:0;right:0;text-align:center;
+  color:#e8e9f5;font-size:1rem;line-height:1.6;opacity:0;transition:opacity .45s ease;
+  text-shadow:0 2px 12px #000;padding:0 1rem;pointer-events:none}
+
+#cine-cap.show{opacity:1}
+
+#cine-skip{position:absolute;top:1rem;right:1rem;z-index:43}
+
+#whip{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;
+  transition:opacity .16s ease}
+
+#grain{position:absolute;inset:-100px;pointer-events:none;opacity:.05;
+  background-image:repeating-conic-gradient(#fff 0 .0001%,transparent 0 .0002%);
+  background-size:170px 170px;animation:grain .28s steps(3) infinite}
+
+@keyframes grain{0%{transform:translate(0,0)}33%{transform:translate(-40px,25px)}
+  66%{transform:translate(30px,-35px)}100%{transform:translate(0,0)}}
+
+.shot1{animation:cam1 2.7s ease-in-out forwards}
+
+@keyframes cam1{
+  from{transform:scale(3.6) translate(-24%,-10%) rotate(5deg);
+       filter:blur(8px) brightness(.28) saturate(.6)}
+  to  {transform:scale(2.7) translate(-19%,-7%) rotate(2deg);
+       filter:blur(3px) brightness(.55)}}
+
+.shot2{animation:cam2 2.3s ease-in-out forwards}
+
+@keyframes cam2{
+  from{transform:scale(2.4) translate(26%,8%) rotate(-5deg);
+       filter:blur(4px) brightness(.45)}
+  to  {transform:scale(2.15) translate(20%,5%) rotate(-1.5deg);
+       filter:blur(1.5px) brightness(.65)}}
+
+.shot3{animation:cam3 2.3s ease-in-out forwards}
+
+@keyframes cam3{
+  from{transform:scale(1.6) translate(-15%,3%) rotate(3deg);
+       filter:blur(2px) brightness(.7)}
+  to  {transform:scale(1.3) translate(-5%,0) rotate(.8deg);
+       filter:blur(.6px) brightness(.9)}}
+
+.shot4{animation:cam4 1.9s cubic-bezier(.4,0,.2,1) forwards}
+
+@keyframes cam4{
+  from{transform:scale(1.28) rotate(.5deg);filter:blur(.4px) brightness(.92)}
+  80%{transform:scale(1.0) rotate(0)}
+  89%{transform:scale(.988)}
+  96%{transform:scale(1.005)}
+  to {transform:scale(1) rotate(0);filter:none}}
+
+.idle{animation:sway 8s ease-in-out 1 alternate}
+
+@keyframes sway{0%{transform:translate(0,0) rotate(0)}
+  25%{transform:translate(2px,1px) rotate(.12deg)}
+  50%{transform:translate(-2px,0) rotate(-.1deg)}
+  75%{transform:translate(1px,-1px) rotate(.08deg)}
+  100%{transform:translate(0,0)}}
+
+@media (prefers-reduced-motion:reduce){.shot1,.shot2,.shot3,.shot4,.idle{animation:none}}
+
+
+/* flash CRT quand l'écran s'allume */
+.crt{position:absolute;inset:0;background:#bfe3ff;transform:scaleY(0);
+  z-index:6;pointer-events:none;border-radius:4px}
+
+.crt.on{animation:crton .45s ease-out forwards}
+
+@keyframes crton{0%{transform:scaleY(.008);opacity:1;filter:brightness(5)}
+  55%{transform:scaleY(1.03);opacity:.9}
+  100%{transform:scaleY(1);opacity:0}}
+
+
+/* ════════ SCÈNE ════════ */
+.scene{position:relative;width:100%;max-width:1000px;margin:0 auto;
+  aspect-ratio:960/600;border:1px solid #262850;border-radius:12px;overflow:hidden;
+  transition:filter .5s ease}
+
+.scene.lightsout{filter:brightness(.55)}
+
+.scene.nosteam .steam{display:none}
+
+.prop{cursor:pointer}
+
+.prop:hover{filter:brightness(1.35) drop-shadow(0 0 6px rgba(255,255,255,.35))}
+
+#desk-pop{position:absolute;z-index:8;max-width:46%;background:#0d0e1e;
+  border:1px solid var(--gold);border-radius:10px;padding:.5rem .8rem;
+  font-size:.72rem;line-height:1.5;color:var(--ink);pointer-events:none;
+  box-shadow:0 6px 20px rgba(0,0,0,.6);animation:popin .2s ease}
+
+@keyframes popin{from{transform:scale(.7);opacity:0}}
+
+@keyframes rain{from{transform:translateY(-40px)}to{transform:translateY(320px)}}
+
+.rain{stroke:#7fa0ff;stroke-width:1.4;opacity:.35;animation:rain 1.1s linear infinite}
+
+@keyframes steamUp{from{transform:translateY(0);opacity:.7}
+  to{transform:translateY(-16px);opacity:0}}
+
+.steam{animation:steamUp 2.2s infinite}
+
+.steam.s2{animation-delay:1.1s}
+
+.nm{display:flex;flex-direction:column;height:100%;background:#0d0e1e;
+  font-size:11px;border-radius:4px;overflow:hidden}
+
+.nm-boot{position:absolute;inset:0;background:#05060f;z-index:5;padding:14px;
+  font-size:11px;color:#3bffb0;line-height:1.9;transition:opacity .5s;cursor:pointer;
+  white-space:pre-wrap}
+
+@keyframes stampin{from{transform:rotate(-12deg) scale(2.6);opacity:0}
+  to{transform:rotate(-12deg) scale(1);opacity:1}}
+
+.ph-caption{text-align:center;color:var(--dim);font-size:.75rem;margin:.7rem 0}
+:root{--ink:#e8eaf6;--dim:#8a8db0;--ok:#3bffb0;--bad:#ff4757;--gold:#ffe066;--acc:#5f7cff}
+html,body{margin:0;height:100%;overflow:hidden;background:#070a14;font-family:ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+button{font-family:inherit;cursor:pointer}
+#frame{position:absolute;left:50%;top:50%;width:960px;height:680px;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:50% 50%;overflow:hidden;border-radius:12px;background:#0b0c18;border:1px solid #262850;box-sizing:border-box}
+#game{position:absolute;inset:0}
+#cam{position:absolute;inset:0}
+.scene{position:absolute;inset:0;overflow:hidden}
+#deskscene.danger{filter:brightness(.88) sepia(.18) hue-rotate(-16deg)}
+.screen{position:absolute;left:19.5%;top:16.47%;width:61%;height:53.38%;overflow:hidden;border-radius:4px;background:#000}
+.os-stage{position:absolute;left:50%;top:50%;width:640px;height:400px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:50% 50%;overflow:hidden;background:#000;color:#14162e}
+.hidden{display:none!important}
+
+/* ── bureau OS ── */
+#desktop{position:absolute;left:0;right:0;top:0;bottom:28px;overflow:hidden;background:radial-gradient(circle at 72% 18%,#34429a,#141a44 62%,#0b0e26)}
+#icons{position:absolute;left:6px;top:6px;display:flex;flex-direction:column;gap:4px;z-index:1}
+.icon{width:64px;text-align:center;color:#fff;font-size:10px;padding:3px 2px;border-radius:6px;user-select:none;text-shadow:0 1px 2px #000}
+.icon .i{display:block;font-size:22px;line-height:1.25}
+.icon:hover{background:rgba(255,255,255,.14)}
+@keyframes gtaPulse{0%,100%{box-shadow:0 0 0 2px #ffe066,0 0 10px rgba(255,224,102,.65)}50%{box-shadow:0 0 0 3px #ffe066,0 0 18px rgba(255,224,102,.95)}}
+.icon.gta-target{background:rgba(255,224,102,.18);animation:gtaPulse 1.4s ease-in-out infinite}
+#windows{position:absolute;inset:0;z-index:5;pointer-events:none}
+.win{pointer-events:auto}
+.win{position:absolute;display:flex;flex-direction:column;background:#f3f5fb;border-radius:8px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.6);border:1px solid #1d2148;min-width:200px}
+.win-bar{height:24px;flex-shrink:0;background:#1d2148;color:#fff;display:flex;align-items:center;gap:6px;padding:0 7px;font-size:11px;user-select:none;cursor:default}
+.win.inactive .win-bar{background:#2f3566}
+.win-title{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.win-x{width:18px;height:18px;border:0;border-radius:4px;background:#c73b4a;color:#fff;font-size:10px}
+.win-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;font-size:11px}
+#notifs{position:absolute;right:6px;top:6px;width:214px;display:flex;flex-direction:column;gap:5px;z-index:900}
+.notif{position:relative;background:#1c2050ee;color:#fff;border:1px solid #3b4290;border-radius:8px;padding:6px 22px 6px 8px;font-size:10.5px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.notif b{display:block;font-size:11px;margin-bottom:2px}
+.notif .nx{position:absolute;right:6px;top:4px;color:#aab;font-size:11px}
+#taskbar{position:absolute;left:0;right:0;bottom:0;height:28px;background:rgba(10,12,28,.96);border-top:1px solid #2b3070;display:flex;align-items:center;gap:5px;padding:0 4px;box-sizing:border-box;z-index:950}
+#tb-start{width:30px;height:22px;border:0;border-radius:6px;background:linear-gradient(#4f6bff,#2d43c9);color:#fff;font-size:12px}
+#tb-apps{flex:1;display:flex;gap:4px;overflow:hidden;min-width:0}
+.tb-btn{height:22px;border:1px solid #2d3470;border-radius:6px;background:#161b44;color:#dfe3ff;font-size:10px;padding:0 8px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.tb-btn.on{background:#2c3a92;border-color:#7d8dff}
+.tray{display:flex;align-items:center;gap:8px;color:#dfe3ff;font-size:10px;padding-right:4px}
+#start{position:absolute;left:4px;bottom:32px;width:200px;background:#10143a;border:1px solid #33366d;border-radius:10px;padding:6px;z-index:960;box-shadow:0 10px 26px rgba(0,0,0,.6)}
+.st-item{color:#fff;font-size:11px;padding:6px 8px;border-radius:6px}
+.st-item:hover{background:#263083}
+#os-toasts{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:980;pointer-events:none;align-items:center}
+.toast{max-width:330px;background:#12142c;border:1px solid #3d4390;color:#fff;padding:7px 10px;border-radius:9px;font-size:11px;line-height:1.4;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.toast.ok{border-color:#3bffb0}.toast.bad{border-color:#ff4757;background:#2a0a10}
+#os-modal{position:absolute;inset:0;z-index:985;pointer-events:none}
+#os-modal:empty{display:none}
+.modal-overlay{pointer-events:auto}
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:10px;box-sizing:border-box}
+.modal-card{width:88%;max-width:460px;max-height:92%;overflow:auto;background:#f3f5fb;color:#14162e;border-radius:10px;padding:12px;font-size:12px;line-height:1.5;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.mbtns{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
+.mb{border:0;border-radius:7px;padding:6px 12px;background:#3b4bd8;color:#fff;font-weight:700;font-size:11px}
+.mb.bad{background:#d11}.mb.ok{background:#0fa35f}.mb:not(.bad):not(.ok){background:#7d8799}
+#desk-pop{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:990;max-width:86%;pointer-events:none;background:#0d0e1e;border:1px solid #ffe066;border-radius:9px;padding:6px 10px;font-size:11.5px;color:#e8e9f5;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.6);text-align:center}
+#toast-root{display:none}
+
+/* ── messagerie ── */
+.msg{flex:1;min-height:0;display:grid;grid-template-columns:196px 1fr;background:#f3f5fb}
+.msg-side{background:#fff;border-right:1px solid #dde2f0;display:flex;flex-direction:column;min-height:0}
+.msg-tb{display:flex;gap:4px;padding:4px;border-bottom:1px solid #e5e8f2}
+.msg-tb button{font-size:10px;border-radius:999px;border:1px solid #d6dcec;background:#fff;padding:2px 7px;color:#14162e}
+.msg-tb button.on{background:#111630;color:#fff;border-color:#111630}
+.msg-list{flex:1;min-height:0;overflow:hidden;padding:3px;display:flex;flex-direction:column;gap:3px}
+.row{display:flex;gap:6px;padding:4px 5px;border-radius:8px;cursor:pointer;align-items:center;border:1px solid transparent;height:42px;box-sizing:border-box}
+.row:hover{background:#f0f2fb}
+.row.sel{background:#e6eaff;border-color:#8795ff}
+.av{width:24px;height:24px;border-radius:50%;color:#fff;font-size:9px;font-weight:800;display:grid;place-items:center;flex-shrink:0}
+.av.big{width:30px;height:30px;font-size:11px}
+.tx{min-width:0;flex:1}
+.sender{font-weight:700;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv{font-size:9.5px;color:#5a6080;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tm{font-size:8.5px;color:#8a90a8;text-align:right;line-height:1.2}
+.msg-pg{display:flex;justify-content:space-between;align-items:center;padding:3px 5px;font-size:10px;border-top:1px solid #e5e8f2}
+.msg-pg button{border:1px solid #d6dcec;background:#fff;border-radius:6px;padding:1px 8px;font-size:10px}
+.msg-det{overflow:hidden;padding:6px 8px;display:flex;flex-direction:column;min-height:0;background:#fff}
+.hd{display:flex;gap:7px;align-items:center;font-size:10px;color:#5a6080;flex-shrink:0}
+.ver{color:#1d9bf0;font-weight:800}
+.src{font-size:9px;color:#333;background:#f1f3f9;border-radius:6px;padding:3px 6px;margin-top:4px;flex-shrink:0;font-family:ui-monospace,Menlo,Consolas,monospace}
+.subj{font-weight:800;font-size:12px;margin:4px 0 2px;line-height:1.2;flex-shrink:0}
+.body{font-size:10.5px;line-height:1.4;color:#222;overflow:hidden;flex-shrink:0}
+a.lnk{color:#1a4fd6;text-decoration:underline;cursor:pointer}
+.att{font-size:10px;background:#fff7e0;border:1px dashed #c69a1a;border-radius:7px;padding:4px 7px;margin-top:4px;cursor:pointer;flex-shrink:0}
+.att small{color:#8a6a10;margin-left:4px}
+.acts{display:flex;gap:4px;margin:4px 0;flex-shrink:0}
+.chip{font-size:9.5px;border:1px solid #d6dcec;background:#fff;border-radius:999px;padding:2px 7px;color:#14162e}
+.wirebtn{font-size:10.5px;border:0;border-radius:7px;background:#0a7d4d;color:#fff;padding:5px 8px;margin-top:4px;flex-shrink:0}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:auto;flex-shrink:0}
+.judge button{padding:5px;border-radius:8px;border:0;font-weight:800;font-size:10.5px;color:#fff}
+.j-bad{background:#d11}.j-ok{background:#0fa35f}
+.fb{font-size:9.5px;padding:4px 6px;border-radius:6px;margin-top:auto;line-height:1.35;flex-shrink:0}
+.fb.ok{background:#e9fff2;color:#0a5d36}.fb.ko{background:#ffecec;color:#7a0b0b}
+.urlbar{flex-shrink:0;height:20px;background:#0d1026;color:#ffe066;font-size:9.5px;padding:3px 8px;border-top:1px solid #2a2f5e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,Menlo,Consolas,monospace;box-sizing:border-box}
+.empty{color:#8a8db0;font-size:11px;padding:12px;text-align:center}
+
+/* ── navigateur ── */
+.br-bar{display:flex;gap:8px;align-items:center;background:#e9edf7;padding:4px 8px;border-bottom:1px solid #d6dcec;flex-shrink:0}
+.br-nav{font-size:13px;color:#445}
+.br-url{flex:1;background:#fff;border:1px solid #cfd6e6;border-radius:999px;padding:2px 9px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,Menlo,Consolas,monospace}
+.br-url.warn{color:#b00020}
+.br-page{flex:1;min-height:0;overflow:hidden;background:#fff}
+.pgtop{color:#fff;font-weight:800;font-size:12px;padding:7px 12px}
+.pgbody{padding:10px 12px;font-size:11px;color:#222}
+.pgbody h4{margin:2px 0 8px;font-size:13px}
+.pf{display:block;font-size:10px;color:#555;margin-bottom:6px}
+.pf input{display:block;width:100%;box-sizing:border-box;margin-top:2px;border:1px solid #cdd3e0;border-radius:6px;padding:5px 7px;font-size:11px}
+.pgbtn{border:0;border-radius:8px;color:#fff;font-weight:800;padding:7px 12px;font-size:11px;margin-top:4px}
+.cf{padding:10px 12px;font-size:11px;color:#222}
+.cf-h{font-weight:800;font-size:13px;margin-bottom:4px}
+.cf-cb{display:flex;gap:6px;align-items:center;border:1px solid #cdd3e0;border-radius:8px;padding:8px 10px;margin:8px 0;width:max-content}
+.cf-steps{background:#f5f6fa;border-radius:8px;padding:8px 10px}
+.cf-steps div{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.cf-steps button{border:1px solid #9aa3c0;background:#fff;border-radius:6px;padding:4px 8px;font-size:10.5px}
+
+/* ── exécuter, banque, fichiers, antivirus ── */
+.run{padding:12px;font-size:11px;display:flex;flex-direction:column;gap:8px}
+.run-h{color:#333}
+.run label{display:flex;gap:6px;align-items:center}
+.run input{flex:1;border:1px solid #cdd3e0;border-radius:5px;padding:4px 6px;font-size:11px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.run-b{display:flex;justify-content:flex-end;gap:6px}
+.run-b .ghost{border:1px solid #9aa3c0;background:#fff;border-radius:6px;padding:5px 10px;font-size:11px}
+.bank{padding:10px;display:flex;flex-direction:column;gap:8px;height:100%;box-sizing:border-box;overflow:hidden}
+.bk-top{display:flex;justify-content:space-between;align-items:center;background:#0d5c4f;color:#fff;border-radius:9px;padding:9px 11px;font-size:11px}
+.bk-bal{font-size:16px;font-weight:800}
+.bk-tx{background:#fff;border-radius:9px;padding:4px 8px;border:1px solid #e0e4ef}
+.bk-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f0f2f8;font-size:10.5px}
+.bk-row small{color:#8a90a8}
+.neg{color:#c0172b}.pos{color:#0a7d4d}
+.bk-form{display:flex;flex-direction:column;gap:5px;font-size:10.5px}
+.bk-form label{display:flex;flex-direction:column;gap:2px;color:#444}
+.bk-form input{border:1px solid #cdd3e0;border-radius:6px;padding:4px 7px;font-size:11px}
+.bk-form .pgbtn{background:#0d5c4f;align-self:flex-start}
+.files{padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.fi{background:#fff;border:1px solid #dde2f0;border-radius:7px;padding:8px;font-size:10.5px}
+.avbox{padding:12px;display:flex;flex-direction:column;gap:8px;font-size:11px}
+.avbar{height:8px;background:#e1e5f1;border-radius:9px;overflow:hidden}
+.avbar i{display:block;height:100%;width:0;background:#0fa35f}
+#urlb-x{display:none}
+
+/* ── panneau dossier, HUD ── */
+#hud{position:absolute;left:0;right:0;top:0;height:80px;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;box-sizing:border-box;background:linear-gradient(#11143a,#0a0c20);border-bottom:1px solid #262850}
+.hud-l{display:flex;align-items:center;gap:10px;min-width:0}
+.hud-face{font-size:38px;line-height:1}
+.hud-i{width:104px;flex-shrink:0}
+.hud-n{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-st{height:6px;background:rgba(255,255,255,.12);border-radius:9px;overflow:hidden;margin-top:5px}
+.hud-st i{display:block;height:100%;background:linear-gradient(90deg,#3bffb0,#fcd34d,#ef4444);border-radius:9px;width:100%}
+.hud-speech{width:250px;background:#fff;color:#101228;font-size:11.5px;line-height:1.35;border-radius:12px 12px 12px 4px;padding:7px 9px;max-height:64px;overflow:hidden}
+.hud-r{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.pill{font-size:10.5px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);white-space:nowrap;color:var(--ink)}
+.pill.gold{border-color:#ffe066;color:#ffe066}
+.pill.green{border-color:#3bffb0;color:#b8ffe0}
+.pill.red{border-color:#ff4757;color:#ffc2c8}
+#hud button.pill{cursor:pointer;font-size:12px}
+#panel{position:absolute;left:12px;top:92px;width:300px;max-height:560px;overflow:auto;z-index:20;background:#0f1230;border:1px solid #33366d;border-radius:14px;padding:12px;font-size:12px;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#dos ul{margin:4px 0 8px;padding-left:18px;line-height:1.5}
+#dos .dt{font-size:11px;color:#a5adde;font-weight:800;margin:8px 0 3px}
+#over{position:absolute;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(4,8,6,.92);padding:14px;box-sizing:border-box}
+#over.show{display:flex}
+.over-card{width:100%;max-width:760px;max-height:100%;overflow:auto;background:#10132c;border:1px solid #3b4290;border-radius:14px;padding:18px;text-align:center}
+#over-h{margin:0 0 8px;font-size:20px;color:#fff}
+#over-b{font-size:13px;line-height:1.5;text-align:center}
+.dbrs{text-align:left;margin:12px 0;max-height:300px;overflow:auto}
+.dbr{font-size:11px;padding:6px 8px;border-bottom:1px solid #222655;line-height:1.4}
+.dbr small{color:#aab;}
+#cine{position:absolute;inset:0;z-index:60;overflow:hidden}
+#err{position:absolute;top:0;left:0;right:0;z-index:200;background:#ff4757;color:#fff;padding:6px;font-size:12px}
+
+.nm-boot{z-index:999}
+#cine{position:absolute;inset:0;z-index:60;overflow:hidden}
+#cine .cbar{position:absolute;left:0;right:0;height:12vh;background:#000;transition:transform .7s ease}
+#cine .cbar.top{top:0;transform:translateY(-100%)}
+#cine .cbar.bot{bottom:0;transform:translateY(100%)}
+#cine.run .cbar{transform:translateY(0)}
+#cine.out{opacity:0;pointer-events:none;transition:opacity .8s ease}
+#cine.out .cbar.top{transform:translateY(-100%)}
+#cine.out .cbar.bot{transform:translateY(100%)}
+#cine-cap{position:absolute;bottom:14%;left:0;right:0;text-align:center;color:#e8e9f5;font-size:16px;line-height:1.6;opacity:0;transition:opacity .45s ease;text-shadow:0 2px 12px #000;padding:0 16px;pointer-events:none}
+#cine-cap.show{opacity:1}
+#cine-skip{position:absolute;top:12px;right:12px;z-index:43}
+
+
+.blink{animation:blink 1.2s steps(2,start) infinite}@keyframes blink{50%{opacity:.15}}
+.drop{stroke:#9fb8ff;stroke-width:1.2;opacity:.45;animation:fall .7s linear infinite}
+@keyframes fall{from{transform:translateY(0)}to{transform:translateY(290px)}}
+.win-min{width:18px;height:18px;border:0;border-radius:4px;background:#3a4080;color:#fff;font-size:10px}
+
+#icons{flex-flow:column wrap;height:352px;width:150px;gap:2px 4px}
+.hud-speech{width:190px}#wall-clock{display:none}
+.screen{transition:left .6s ease,top .6s ease,width .6s ease,height .6s ease,border-radius .6s}
+#frame.zoomed .screen{left:0;top:80px;width:100%;height:600px;border-radius:0;z-index:5}
+#frame.zoomed #hud{box-shadow:0 2px 12px #000}
+#icons{height:364px;width:66px;gap:0;flex-flow:column nowrap}.icon{width:62px;padding:2px 1px;font-size:9px}.icon .i{font-size:17px;line-height:1.1}
+#notifs{top:auto;bottom:34px;right:6px;flex-direction:column-reverse}
+#os-toasts{left:8px;transform:none;align-items:flex-start}
+#frame.zoomed #deskscene{overflow:visible}
+#frame.zoomed .scene>svg{visibility:hidden}
+.win-max{width:18px;height:18px;border:0;border-radius:4px;background:#3a4080;color:#fff;font-size:10px}
+.mi{padding:5px 7px;border-bottom:1px solid rgba(128,128,170,.3);font-size:11px;line-height:1.35}.mi small{opacity:.7}
+.notes{width:100%;height:100%;border:0;padding:8px;font:11px/1.5 ui-monospace,Menlo,monospace;background:#fffbe6;color:#222;resize:none;box-sizing:border-box;outline:0}
+.setg{padding:12px;display:flex;flex-direction:column;gap:8px;font-size:11px;color:#14162e}
+.sw{width:46px;height:30px;border-radius:6px;border:2px solid #fff;cursor:pointer;display:inline-block;margin-right:6px}
+#ctx{position:absolute;z-index:970;background:#10143a;border:1px solid #33366d;border-radius:8px;padding:4px;min-width:150px;box-shadow:0 8px 20px rgba(0,0,0,.6)}
+.fi{cursor:pointer}.fi:hover{background:#e6eaff}
+.bk-ben{display:flex;gap:5px;align-items:center;font-size:10px;flex-wrap:wrap}.bk-ben button{border:1px solid #9aa3c0;background:#fff;border-radius:999px;padding:2px 8px;font-size:10px}
+#intro{position:absolute;inset:0;z-index:1050;background:rgba(4,6,16,.35);display:flex;align-items:center;justify-content:flex-start;padding:14px;box-sizing:border-box;pointer-events:none}
+#intro.hidden{display:none!important}
+.in-card{pointer-events:auto;width:min(560px,58%);max-height:100%;overflow:auto;background:#10132c;border:1px solid #3b4290;border-radius:14px;padding:18px 22px;color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.6)}
+.in-kick{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.in-card h2{margin:4px 0 6px;font-size:24px;color:#fff}
+.in-lead{margin:0 0 12px;font-size:13px;line-height:1.5;color:#c9cbe6}
+.in-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.in-grid div{background:#171a3a;border:1px solid #262b5c;border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:4px}
+.in-grid b{font-size:12.5px;color:var(--gold)}
+.in-grid span{font-size:11.5px;line-height:1.45;color:#d6d9f0}
+.in-note,.in-tip{font-size:11.5px;line-height:1.5;color:#c9cbe6;margin:10px 0 0}
+#in-go{margin-top:14px;display:block;margin-left:auto;font-size:13px;padding:.6rem 1.2rem}
+#tb-notif{background:none;border:0;color:#dfe3ff;font-size:11px;padding:2px 6px;border-radius:5px;cursor:pointer;font-family:inherit}
+#tb-notif:hover{background:#263083}
+#nc{position:absolute;right:6px;bottom:34px;width:270px;max-height:300px;overflow:auto;background:#10143a;border:1px solid #33366d;border-radius:10px;padding:6px;z-index:965;box-shadow:0 10px 26px rgba(0,0,0,.6)}
+#nc.hidden{display:none!important}
+.nc-item{background:#171b47;border:1px solid #2b3070;border-radius:8px;padding:6px 8px;margin-bottom:5px;color:#fff;font-size:10.5px;line-height:1.35;cursor:pointer}
+.nc-item:hover{border-color:#7d8dff}
+.nc-item b{display:block;font-size:11px;margin-bottom:2px}
+.nc-clear{width:100%;border:1px solid #3d4390;background:#161b44;color:#dfe3ff;border-radius:6px;padding:4px;font-size:10.5px;cursor:pointer}
+.run-b .run-ok{background:#3b4bd8;color:#fff;border:0;border-radius:6px;padding:5px 16px;font-size:11px;font-weight:700;cursor:pointer}
+#over-h.vic{color:#3bffb0}
+#over-h.def{color:#ff6b78}
+#over-btn{background:#3b4bd8;color:#fff;padding:.55rem 1.4rem;font-size:13px}
+#sim-banner{position:absolute;left:0;right:0;bottom:0;height:22px;z-index:1200;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;box-sizing:border-box;background:rgba(10,8,4,.92);color:#ffb347;font-size:10.5px;border-top:1px solid #6b4f1e}
+#sim-banner a{color:#ecd6b0;text-decoration:underline;white-space:nowrap}
+#sim-banner a:focus-visible{outline:2px solid #5fe3d6;outline-offset:2px}
+.win{transition:transform .22s cubic-bezier(.22,1,.36,1),opacity .22s ease}
+@keyframes notifIn{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.notif,.toast{animation:notifIn .22s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){.win,.notif,.toast,.icon.gta-target{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="frame">
+<section id="game">
+  <div id="cam"><div class="scene" id="deskscene">
+    <div class="screen"><div class="os-stage">
+      <div class="nm-boot" id="nm-boot"></div>
+      <div id="desktop">
+        <div id="icons">
+          <div class="icon" data-app="mail"><span class="i">📧</span>Boîte mail</div>
+          <div class="icon" data-app="social"><span class="i">💬</span>Grappe</div>
+          <div class="icon" data-app="browser"><span class="i">🌐</span>Navigateur</div>
+          <div class="icon" data-app="bank"><span class="i">🏦</span>Banque</div>
+          <div class="icon" data-app="files"><span class="i">📁</span>Fichiers</div>
+          <div class="icon" data-app="av"><span class="i">🛡</span>Antivirus</div>
+          <div class="icon" data-app="run"><span class="i">⌨</span>Exécuter</div>
+          <div class="icon" data-app="notes"><span class="i">📝</span>Bloc-notes</div>
+          <div class="icon" data-app="missions"><span class="i">🎯</span>Missions</div>
+          <div class="icon" data-app="settings"><span class="i">⚙</span>Paramètres</div>
+        </div>
+        <div id="windows"></div>
+        <div id="notifs"></div>
+      </div>
+      <div id="start" class="hidden"></div>
+      <div id="taskbar">
+        <button id="tb-start" title="Démarrer">⊞</button>
+        <div id="tb-apps"></div>
+        <div class="tray"><button id="tb-notif" title="Centre de notifications">🔔</button><span id="tb-clock">03:33</span></div>
+      </div>
+      <div id="os-toasts"></div>
+      <div id="nc" class="hidden"></div>
+      <div id="os-modal"></div>
+      <div id="desk-pop" style="display:none"></div>
+    </div></div>
+    <div class="crt" id="crt"></div>
+  </div></div>
+
+  <div id="hud">
+    <div class="hud-l">
+      <div id="boss" class="hud-face">🧑‍💼</div>
+      <div class="hud-i"><div id="boss-name" class="hud-n">Employé·e</div><div class="hud-st"><i id="hud-integ-bar"></i></div></div>
+      <div id="speech" class="hud-speech"></div>
+    </div>
+    <div class="hud-r">
+      <span id="hud-score" class="pill">Score 0</span>
+
+      <span id="shift" class="pill gold" title="Temps réel restant avant la fin de poste">⏳ 4:54</span>
+      <span id="hud-ms" class="pill gold">🎯 0/6</span>
+      <button id="btn-zoom" class="pill" title="Bureau / pièce">🛋</button>
+      <button id="btn-panel" class="pill" title="Dossier">📋</button>
+      <button id="btn-restart" class="pill" title="Recommencer">↺</button>
+    </div>
+  </div>
+  <div id="panel" class="hidden"><div id="dos"></div></div>
+</section>
+
+<div id="over"><div class="over-card"><h2 id="over-h"></h2><div id="over-b"></div>
+  <p><button id="over-btn" class="pgbtn">Rejouer</button></p></div></div>
+
+<div id="cine" style="display:none">
+  <div id="grain"></div><div id="whip"></div>
+  <div class="cbar top"></div><div class="cbar bot"></div>
+  <div id="cine-cap"></div>
+  <button id="cine-skip" class="btn ghost">Passer l’intro ⏭</button>
+</div>
+<div id="intro" class="hidden">
+  <div class="in-card">
+    <div class="in-kick">NIRD OS · Poste de nuit · Employé·e</div>
+    <h2>La Boîte Piégée</h2>
+    <p class="in-lead">Vous prenez votre poste de nuit au musée NEXUS 0646. Le directeur ne répond plus : vous gérez seul·e la boîte mail du bureau jusqu’à la fin de votre service.</p>
+    <div class="in-grid">
+      <div><b>1 · Votre rôle</b><span>Trier les messages du bureau. Vous ne signez rien, ne validez aucun virement et ne payez aucune facture sans vérification.</span></div>
+      <div><b>2 · Juger</b><span>🚩 Signaler un piège, 📥 Classer un message sûr. Une bonne réponse rapporte des points, une erreur abîme l’intégrité.</span></div>
+      <div><b>3 · Vérifier</b><span>« Voir la source », survol des liens, « Voir le profil » sur Grappe. Pour appeler (📞), utilisez le carnet du Bloc-notes, jamais le numéro du message.</span></div>
+      <div><b>4 · Protéger le système</b><span>Identifiants, carte bancaire, RIB et pièce d’identité ne se donnent jamais via un lien. Aucune commande avec ⊞ + R. Trois compromissions et le poste est interrompu.</span></div>
+    </div>
+    <p class="in-note">Votre poste dure environ 5 minutes en temps réel : le compteur ⏳ en haut indique la fin de poste. Après une erreur, les pièges du même type sont neutralisés.</p>
+    <p class="in-tip">Astuce : cliquez sur les objets du bureau (post-it, téléphone, lampe…). Les missions 🎯 sont dans le menu ⊞. Cette aide se rouvre depuis ⊞ → Aide.</p>
+    <button id="in-go" class="btn ok">Prendre mon poste</button>
+  </div>
+</div>
+<div id="sim-banner" role="note"><span>Simulation pédagogique — aucun système réel n’est affecté.</span><a id="sim-back" href="../#/defi/cyber-escape">← Retour au musée</a></div>
+<div id="err" class="hidden"></div>
+</div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)};
+function sceneSvg(){return [
+"<svg viewBox='0 -80 960 680' preserveAspectRatio='xMidYMid slice' style='position:absolute;inset:0;width:100%;height:100%'>",
+"<defs>",
+"<linearGradient id='wallG' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#20214a'/><stop offset='1' stop-color='#12132a'/></linearGradient>",
+"<linearGradient id='woodG' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#7a5230'/><stop offset='.08' stop-color='#8a5f3a'/><stop offset='.1' stop-color='#6b4a2e'/><stop offset='1' stop-color='#4a2f1c'/></linearGradient>",
+"<radialGradient id='moonG'><stop offset='0' stop-color='#f4f1d0'/><stop offset='.7' stop-color='#e8e0b0'/><stop offset='1' stop-color='#e8e0b0' stop-opacity='0'/></radialGradient>",
+"<clipPath id='winclip'><rect x='680' y='50' width='230' height='260' rx='6'/></clipPath>",
+"</defs>",
+"<rect y='-80' width='960' height='680' fill='url(#wallG)'/>",
+/* fenêtre + pluie + nuit */
+"<g class='prop' data-p='window'><rect x='680' y='50' width='230' height='260' rx='6' fill='#0a0b1e' stroke='#3a3d63' stroke-width='6'/>",
+"<g clip-path='url(#winclip)'>",
+"<circle cx='862' cy='108' r='40' fill='url(#moonG)' opacity='.5'/><circle cx='862' cy='108' r='24' fill='#f4f1d0'/>",
+"<circle class='blink' cx='710' cy='80' r='2' fill='#fff'/><circle class='blink' cx='750' cy='140' r='1.6' fill='#fff' style='animation-delay:.4s'/>",
+"<circle class='blink' cx='830' cy='70' r='1.6' fill='#fff' style='animation-delay:.8s'/><circle class='blink' cx='890' cy='200' r='2' fill='#fff' style='animation-delay:1.2s'/>",
+"<line x1='700' y1='50' x2='694' y2='90' stroke='#7fa0ff' stroke-width='1.4' opacity='.35'><animateTransform attributeName='transform' type='translate' from='0 -40' to='0 330' dur='1.1s' begin='0s' repeatCount='indefinite'/></line><line x1='740' y1='60' x2='734' y2='100' stroke='#7fa0ff' stroke-width='1.4' opacity='.35'><animateTransform attributeName='transform' type='translate' from='0 -40' to='0 330' dur='1.1s' begin='.3s' repeatCount='indefinite'/></line>",
+"<line x1='780' y1='50' x2='774' y2='90' stroke='#7fa0ff' stroke-width='1.4' opacity='.35'><animateTransform attributeName='transform' type='translate' from='0 -40' to='0 330' dur='1.1s' begin='.6s' repeatCount='indefinite'/></line><line x1='820' y1='70' x2='814' y2='110' stroke='#7fa0ff' stroke-width='1.4' opacity='.35'><animateTransform attributeName='transform' type='translate' from='0 -40' to='0 330' dur='1.1s' begin='.15s' repeatCount='indefinite'/></line>",
+"<line x1='860' y1='55' x2='854' y2='95' stroke='#7fa0ff' stroke-width='1.4' opacity='.35'><animateTransform attributeName='transform' type='translate' from='0 -40' to='0 330' dur='1.1s' begin='.45s' repeatCount='indefinite'/></line><line x1='895' y1='65' x2='889' y2='105' stroke='#7fa0ff' stroke-width='1.4' opacity='.35'><animateTransform attributeName='transform' type='translate' from='0 -40' to='0 330' dur='1.1s' begin='.8s' repeatCount='indefinite'/></line>",
+"<rect x='706' y='170' width='26' height='140' fill='#0d0d18'/><circle class='blink' cx='719' cy='166' r='3.5' fill='#ff4757'/>",
+"<rect x='712' y='186' width='4' height='4' fill='#3a2040'/><rect x='722' y='186' width='4' height='4' fill='#3a2040'/><rect x='712' y='200' width='4' height='4' fill='#3a2040'/><rect x='722' y='214' width='4' height='4' fill='#3a2040'/>",
+"<rect x='750' y='270' width='40' height='40' fill='#05060f'/><polygon points='750,270 770,252 790,270' fill='#05060f'/>",
+"<rect x='800' y='278' width='34' height='32' fill='#05060f'/><polygon points='800,278 817,264 834,278' fill='#05060f'/>",
+"<rect x='845' y='274' width='44' height='36' fill='#05060f'/><polygon points='845,274 867,258 889,274' fill='#05060f'/>",
+"<rect x='764' y='286' width='6' height='8' fill='#ffe066' opacity='.8'/><rect x='858' y='290' width='6' height='8' fill='#ffe066' opacity='.6'/>",
+"</g>",
+"<line x1='795' y1='50' x2='795' y2='310' stroke='#3a3d63' stroke-width='4'/>",
+"<line x1='680' y1='180' x2='910' y2='180' stroke='#3a3d63' stroke-width='4'/></g>",
+/* poster NIRD */
+"<g class='prop' data-p='poster'><rect x='60' y='70' width='130' height='170' rx='4' fill='#1b2a6b' stroke='#5f7cff' stroke-width='3'/>",
+"<text x='125' y='130' font-size='34' text-anchor='middle'>🐧</text>",
+"<text x='125' y='175' fill='#8fa8ff' font-size='15' font-family='monospace' text-anchor='middle' font-weight='bold'>CYBER ESCAPE</text>",
+"<text x='125' y='200' fill='#5f7cff' font-size='10.5' font-family='monospace' text-anchor='middle'>LA BOÎTE PIÉGÉE</text></g>",
+/* horloge 3h33 */
+"<g class='prop' data-p='clock'><rect x='330' y='110' width='90' height='40' rx='6' fill='#0d0e1e' stroke='#2e3160' stroke-width='2'/>",
+"<text id='clockTxt' x='375' y='140' fill='#ff4757' font-size='26' font-family='monospace' text-anchor='middle'>3<tspan class='blink'>:</tspan>33</text></g>",
+/* bureau */
+"<rect x='0' y='430' width='960' height='170' fill='url(#woodG)'/>",
+/* lampe */
+"<g class='prop' data-p='lamp'><ellipse cx='110' cy='475' rx='34' ry='9' fill='#1c1c28'/>",
+"<line x1='110' y1='470' x2='140' y2='370' stroke='#2a2a3a' stroke-width='8' stroke-linecap='round'/>",
+"<circle cx='142' cy='364' r='16' fill='#2a2a3a'/><circle id='bulb' cx='142' cy='364' r='9' fill='#ffe066'/>",
+"<polygon id='lightcone' points='142,370 60,470 240,470' fill='#ffe066' opacity='.05'/></g>",
+/* plante */
+"<g class='prop' data-p='plant'><rect x='856' y='452' width='46' height='38' rx='5' fill='#7a3b2e'/>",
+"<path d='M879 452 Q860 410 845 400 Q865 414 879 440' fill='#2e8b57'/>",
+"<path d='M879 452 Q898 408 915 402 Q893 416 879 442' fill='#37996a'/>",
+"<path d='M879 452 Q879 400 879 392 Q884 414 879 446' fill='#46b37e'/></g>",
+/* écran */
+"<rect x='452' y='405' width='56' height='34' fill='#1c1c28'/><ellipse cx='480' cy='443' rx='92' ry='10' fill='#23232f'/>",
+"<rect x='175' y='20' width='610' height='387' rx='12' fill='#15151f' stroke='#2a2a3a' stroke-width='2'/>",
+"<rect x='187' y='32' width='586' height='363' rx='6' fill='#05060f'/>",
+/* sticky note */
+"<g class='prop' data-p='note' transform='rotate(6 770 420)'><rect x='740' y='398' width='62' height='46' rx='2' fill='#ffe066'/>",
+"<text x='771' y='416' font-size='9' font-family='monospace' fill='#7a5c00' text-anchor='middle'>Traiteur :</text>",
+"<text x='771' y='429' font-size='9' font-family='monospace' fill='#7a5c00' text-anchor='middle'>04 90 12 34</text>",
+"<text x='771' y='440' font-size='9' font-family='monospace' fill='#7a5c00' text-anchor='middle'>56 (Dubois)</text></g>",
+/* clavier + souris */
+"<rect x='340' y='468' width='280' height='46' rx='8' fill='#1c1d2e' stroke='#2e3160' stroke-width='2'/>",
+"<line x1='356' y1='482' x2='604' y2='482' stroke='#2e3160' stroke-width='3'/><line x1='356' y1='494' x2='604' y2='494' stroke='#2e3160' stroke-width='3'/>",
+"<ellipse cx='680' cy='490' rx='22' ry='14' fill='#1c1d2e' stroke='#2e3160' stroke-width='2'/>",
+/* café (interactif : le niveau baisse) */
+"<g class='prop' data-p='coffee'><rect x='232' y='452' width='36' height='42' rx='5' fill='#c0392b'/>",
+"<rect id='coffeeLevel' x='236' y='458' width='28' height='32' rx='3' fill='#3b2417'/>",
+"<path d='M268 462 q18 4 0 22' stroke='#c0392b' stroke-width='6' fill='none'/>",
+"<path class='steam' d='M242 446 q4 -8 0 -14' stroke='#8a8db0' stroke-width='2' fill='none'/>",
+"<path class='steam s2' d='M254 446 q-4 -8 0 -14' stroke='#8a8db0' stroke-width='2' fill='none'/></g>",
+/* téléphone */
+"<g class='prop' data-p='phone' transform='rotate(8 535 504)'><rect x='520' y='478' width='30' height='52' rx='5' fill='#101122' stroke='#2e3160' stroke-width='2'/>",
+"<rect id='phoneScr' x='525' y='486' width='20' height='34' rx='2' fill='#2e5f8f' opacity='.6'/></g>",
+/* papiers */
+"<g class='prop' data-p='papers'><rect x='590' y='500' width='70' height='8' rx='2' fill='#c8cade' opacity='.5' transform='rotate(-4 625 504)'/>",
+"<rect x='596' y='508' width='70' height='8' rx='2' fill='#c8cade' opacity='.35' transform='rotate(3 630 512)'/></g>",
+/* plaque directeur */
+"<g class='prop' data-p='plate'>"
++"<ellipse cx='775' cy='503' rx='98' ry='6' fill='#000' opacity='.38'/>"
++"<polygon points='682,498 868,498 860,466 690,466' fill='#3b2d1b' stroke='#8a6d2f' stroke-width='2'/>"
++"<polygon points='685,498 865,498 868,502 682,502' fill='#1f160c'/>"
++"<rect x='695' y='471' width='160' height='22' rx='2' fill='#261d11' stroke='#b89446' stroke-width='1'/>"
++"<text id='plate-name' x='775' y='486' font-size='10.5' font-family='monospace' font-weight='700' fill='#f5e3a8' text-anchor='middle'>M. TUX — Directeur du musée</text></g>",
+"</svg>"].join("")}
+
+/* ═══ OBJETS DU BUREAU : TEXTES + ACTIONS ═══ */
+var PROPS={
+ window:{x:80,y:12,txt:"🌃 Au loin, la tour Goliath clignote. Elle ne dort jamais, elle…"},
+ poster:{x:2,y:10,txt:"🖼 « NIRD — résistance numérique ». Le tout premier poster du village, 1998."},
+ clock:{x:28,y:22,txt:"🕒 3h33. L'horloge semble… bloquée. Depuis quand, déjà ?"},
+ lamp:{x:2,y:48,txt:"💡 La fidèle lampe d'Ada.",act:"lamp"},
+ coffee:{x:14,y:62,txt:"☕ Glacé. Évidemment.",act:"coffee"},
+ phone:{x:44,y:66,txt:"📱 1 nouveau SMS — Ada : « Vérifie TOUJOURS le domaine de l'expéditeur. Et bois autre chose que ce café froid. »",act:"phone"},
+ papers:{x:52,y:78,txt:"📄 Note interne : « Goliath a racheté tous les villages voisins. Nous sommes les derniers. Ne rien signer. »"},
+ plate:{x:62,y:66,txt:"🏷 M. Tux — directeur du musée NEXUS 0646 (et admin réseau par la force des choses)."},
+ note:{x:72,y:72},
+ plant:{x:78,y:62,txt:"🌱 Elle s'appelle Kernel. Elle survit au café froid, c'est dire sa résistance."}
+};
+
+
+var bootStart=null;
+/* ═══ LA CAMÉRA — 4 plans, coupes franches, atterrissage ═══ */
+function playIntro(){
+  var cine=$("#cine"),cam=$("#cam"),cap=$("#cine-cap"),whip=$("#whip"),
+      scene=document.querySelector("#deskscene");
+  var timers=[];
+  function later(ms,fn){timers.push(setTimeout(fn,ms))}
+  function caption(t){cap.textContent=t;cap.classList.add("show")}
+  function unCap(){cap.classList.remove("show")}
+  function cut(){whip.style.opacity=".9";
+    later(160,function(){whip.style.opacity="0"})}
+  function playShot(cls){
+    cam.classList.remove("shot1","shot2","shot3","shot4");
+    void cam.offsetWidth;           /* force le redémarrage de l'animation */
+    cam.classList.add(cls);
+  }
+  function lampFlicker(){
+    if(!scene)return;
+    scene.classList.add("lightsout");
+    later(120,function(){scene.classList.remove("lightsout")});
+    later(260,function(){scene.classList.add("lightsout")});
+    later(430,function(){scene.classList.remove("lightsout")});
+  }
+  function clockFlash(){var c=document.querySelector("#clockTxt");if(!c)return;
+    c.style.filter="drop-shadow(0 0 10px #ff4757)";
+    later(1300,function(){c.style.filter=""})}
+  function finish(){
+    timers.forEach(clearTimeout);
+    cam.classList.remove("shot1","shot2","shot3","shot4","idle");
+    cam.style.cssText="";
+    if(cine.parentNode){
+      cine.classList.add("out");
+      setTimeout(function(){cine.remove()},850);
+    }
+    if(bootStart)bootStart();
+  }
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){
+    cine.remove();if(bootStart)bootStart();return;
+  }
+  cine.style.display="block";
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    cine.classList.add("run");
+    /* PLAN 1 — poussée vers la fenêtre (pluie, tour Goliath) */
+    playShot("shot1");
+    later(500,function(){caption("🌙 3 décembre — 3h33 du matin. La pluie tombe sur le village.")});
+    /* PLAN 2 — coupe, coin haut de la pièce : poster + horloge */
+    later(2700,function(){cut();playShot("shot2");unCap()});
+    later(3100,function(){caption("Goliath Corp n'a pas digéré le refus du village…")});
+    later(3500,clockFlash);
+    /* PLAN 3 — coupe, plongée basse le long du bureau, la lampe grésille */
+    later(5000,function(){cut();playShot("shot3");unCap()});
+    later(5400,function(){caption("…cette nuit, la boîte mail du bureau déborde.")});
+    later(5900,lampFlicker);
+    /* PLAN 4 — dernière poussée vers l'écran, « on s'assoit », flash CRT */
+    later(7300,function(){cut();playShot("shot4");unCap()});
+    later(8800,function(){var c=$("#crt");if(c)c.classList.add("on")});
+    later(9050,function(){if(bootStart)bootStart()});
+    later(9200,function(){cam.classList.remove("shot4");cam.classList.add("idle")});
+    later(9200+8000,function(){cam.classList.remove("idle")});
+    /* rideau final */
+    later(9400,finish);
+  })});
+  $("#cine-skip").onclick=finish;
+}
+
+
+document.getElementById("deskscene").insertAdjacentHTML("afterbegin",sceneSvg());
+(function(){var g=document.querySelector("#deskscene g[clip-path]");if(!g)return;
+ [].slice.call(g.querySelectorAll("animateTransform")).forEach(function(a){a.parentNode.remove()});
+ var h="";for(var i=0;i<46;i++){var x=684+Math.random()*226;
+  h+='<line class="drop" x1="'+x.toFixed(1)+'" y1="40" x2="'+x.toFixed(1)+'" y2="58" style="animation-duration:'+(.5+Math.random()*.5).toFixed(2)+'s;animation-delay:-'+(Math.random()).toFixed(2)+'s"/>'}
+ g.insertAdjacentHTML("beforeend",h)})();
+
+(function(){
+  function scaleBoard(){var k=Math.min(innerWidth/960,innerHeight/680);document.documentElement.style.setProperty("--k",k);}
+  scaleBoard();addEventListener("resize",scaleBoard);
+  var sc=document.querySelector(".screen"),st=document.querySelector(".os-stage");
+  function fit(){var s=Math.min(sc.offsetWidth/640,sc.offsetHeight/400);st.style.setProperty("--s",s);}
+  fit();
+  if(window.ResizeObserver)new ResizeObserver(fit).observe(sc);else addEventListener("resize",fit);
+})();
+
+</script>
+<script>
+/* ═══ CONTENU ═══
+   bad = piège. tell = explication affichée après jugement (ou en fin de partie).
+   {L0},{L1}… dans body = liens cliquables. spf = résultat d’authentification affiché dans la source. */
+var CF_CMD = 'nexus-verif --demo "https://cdn-verif-nexus.example/p.ps1"';
+
+var MAIL_BAD = [
+{id:'m_b1',kind:'mail',bad:true,from:'Goliath Cloud Sécurité',fe:'securite@goliath-cloud-verif.example',spf:'pass',
+ subj:'Activité inhabituelle sur votre compte',
+ body:'Bonjour,<br><br>Une connexion a été détectée depuis un nouvel appareil. Si ce n’est pas vous, vérifiez votre identité dans les 24 h.<br><br>{L0}<br><br>Cordialement,<br>Goliath Cloud',
+ links:[{t:'Vérifier mon identité',u:'https://goliath-cloud-verif.example/session',p:'login-goliath'}],
+ tel:'08 00 12 34 56',tell:'Le domaine goliath-cloud-verif.example n’appartient pas à Goliath. La page demande de se reconnecter.',crit:'cred'},
+
+{id:'m_b2',kind:'mail',bad:true,from:'Service informatique',fe:'it-support@nexus0646.example',spf:'fail',
+ subj:'Mot de passe à renouveler',
+ body:'Bonjour,<br><br>Votre mot de passe expire vendredi. Renouvelez-le sur le portail : {L0}<br><br>Merci,<br>Le service informatique',
+ links:[{t:'portail-nexus-auth.example/reset',u:'https://portail-nexus-auth.example/reset',p:'login-village'}],
+ tell:'L’expéditeur semble interne, mais le lien part vers portail-nexus-auth.example. Un service interne reste sur son propre domaine.',crit:'cred'},
+
+{id:'m_b3',kind:'mail',bad:true,from:'Comptabilité Services',fe:'relance@services-factu.example',spf:'none',
+ subj:'Relance facture 2026-0412',
+ body:'Bonsoir,<br><br>Veuillez trouver la facture jointe et régler sous 48 h.<br><br>Cordialement,<br>Service comptabilité',
+ att:{n:'facture_0412.zip',dang:true},
+ tell:'La pièce jointe est une archive qui contient un programme (.exe). Une facture ne s’ouvre jamais comme un logiciel.',crit:'malware'},
+
+{id:'m_b4',kind:'mail',bad:true,from:'Suivi colis',fe:'suivi@colis-relais.example',spf:'none',
+ subj:'Colis retenu : frais de douane 1,99 €',
+ body:'Bonjour,<br><br>Votre colis est retenu au centre de tri. Réglez les frais de 1,99 € par carte bancaire pour la livraison.<br><br>{L0}',
+ links:[{t:'Régler les frais',u:'https://colis-relais.example/douane',p:'card-form'}],
+ tell:'Des frais de douane payés par carte sur un site inconnu : c’est un vol de carte bancaire.'},
+
+{id:'m_b5',kind:'mail',bad:true,from:'Le Président',fe:'presidence@region-sud.example',spf:'fail',
+ subj:'Discret — besoin d’aide',
+ body:'Je suis en déplacement, injoignable par téléphone. Peux-tu acheter 5 cartes cadeau de 100 € et m’envoyer les codes ? Merci de rester discret.',
+ tel:'06 98 76 54 32',tell:'Demande de cartes cadeau, secret et injoignable : c’est la fraude au président. Vérifiez toujours par un autre canal.'},
+
+{id:'m_b6',kind:'mail',bad:true,from:'Remboursement service fiscal',fe:'remboursement@remboursement-fiscal.example',spf:'pass',
+ subj:'Votre remboursement de 1 843 €',
+ body:'Bonjour,<br><br>Un remboursement vous attend. Confirmez vos coordonnées pour le recevoir.<br><br>{L0}',
+ links:[{t:'Accéder au remboursement',u:'https://remboursement-fiscal.example/espace',p:'service fiscal-fake'}],
+ tell:'Le domaine n’est pas service-fiscal.example. Les service fiscal ne demandent jamais un mot de passe via un lien.',crit:'cred'},
+
+{id:'m_b7',kind:'mail',bad:true,from:'Partage Cloud',fe:'drive-noreply@docs-share-view.example',spf:'pass',
+ subj:'Ada vous a partagé « Budget banquet 2026 »',
+ body:'Ada a partagé un document avec vous.<br><br>{L0}',
+ links:[{t:'Ouvrir le document',u:'https://docs-share-view.example/d/8f2k',p:'login-docs'}],
+ tell:'Le lien mène à docs-share-view.example, pas à Partage Cloud. La page imite la connexion Partage Cloud pour voler le mot de passe.',crit:'cred'},
+
+{id:'m_b9',kind:'mail',bad:true,from:'Lambert Fournitures',fe:'lambert.fournitures@mail-fournitures.example',spf:'none',
+ subj:'Nouveau RIB pour nos prochains paiements',
+ body:'Bonjour,<br><br>Suite à un changement bancaire, merci de mettre à jour notre RIB pour les prochains règlements : FR76 3000 4000 0377 0000 9912 345.<br><br>Bien cordialement,<br>Lambert Fournitures',
+ tel:'01 84 00 12 34',tell:'Changement de RIB envoyé par mail : il faut le confirmer par téléphone auprès du fournisseur. Ce RIB appartient aux fraudeurs.'},
+
+{id:'m_b10',kind:'mail',bad:true,from:'Recrutement Goliath',fe:'rh@goliath-careers.example',spf:'fail',
+ subj:'Poste à 3 000 € par mois — suite de votre candidature',
+ body:'Bonjour,<br><br>Votre profil correspond à notre offre. Pour lancer le contrat, envoyez votre pièce d’identité et vos coordonnées bancaires.<br><br>{L0}',
+ links:[{t:'Envoyer mon dossier',u:'http://goliath-careers.example/apply',p:'job-fake'}],
+ tell:'Un recruteur ne demande pas de pièce d’identité ni de RIB avant l’entretien. Le lien est en http, sur un domaine .co inconnu.',crit:'data'},
+
+{id:'m_b11',kind:'mail',bad:true,from:'Gazette fidélité',fe:'news@gazette-nexus.example',spf:'none',
+ subj:'Votre bon d’achat de 500 € expire ce soir',
+ body:'Vous avez été sélectionné parmi nos lecteurs. Réclamez votre bon avant minuit.<br><br>{L0}',
+ links:[{t:'Réclamer mon bon',u:'https://gazette-nexus.example/bon',p:'card-form'}],
+ tell:'Gain inattendu, échéance courte et frais à payer par carte : le schéma classique de l’arnaque au cadeau.'},
+
+{id:'m_b12',kind:'mail',bad:true,from:'Ada',fe:'ada.village@mail-nexus.example',spf:'none',
+ subj:'Photos fête (version finale)',
+ body:'Voici les photos, dis-moi ce que tu en penses !',
+ att:{n:'photos_fete.exe',dang:true},
+ tell:'Une image ne s’ouvre jamais comme un programme. L’adresse n’est pas celle d’Ada (nexus0646.example).'}
+];
+
+var MAIL_GOOD = [
+{id:'m_g1',kind:'mail',bad:false,from:'Mairie — Musée NEXUS 0646',fe:'mairie@nexus0646.example',spf:'pass',
+ subj:'Réunion du conseil jeudi 18 h',
+ body:'Bonjour,<br><br>Petit rappel : réunion du conseil jeudi à 18 h, salle des fêtes.<br><br>Ordre du jour : budget du repair café, subvention du club, questions diverses.<br><br>Martine, secrétariat',
+ tell:'Expéditeur interne connu, aucun lien, aucune donnée demandée.'},
+{id:'m_g2',kind:'mail',bad:false,from:'Ada',fe:'ada@nexus0646.example',spf:'pass',
+ subj:'Wifi invité du mois',
+ body:'Salut, le mot de passe du wifi invité est partagé à l’oral uniquement. Pas de mail pour ça !<br><br>— Ada',
+ tell:'Ada, expéditrice connue, rien à cliquer.'},
+{id:'m_g3',kind:'mail',bad:false,from:'Banque NEXUS',fe:'avis@banque-nexus.example',spf:'pass',
+ subj:'Votre relevé de novembre est disponible',
+ body:'Bonjour,<br><br>Votre relevé de compte de novembre est disponible dans votre espace client.<br><br>{L0}<br><br>Votre conseiller',
+ links:[{t:'Espace client',u:'https://www.banque-nexus.example/espace',p:'bank-real'}],
+ tell:'Domaine officiel de la banque, pas de demande de mot de passe dans le mail, page de relevé sans formulaire.'},
+{id:'m_g4',kind:'mail',bad:false,from:'Agenda Partagé',fe:'calendar-notification@partage-cloud.example',spf:'pass',
+ subj:'Invitation : repair café — samedi 10 h',
+ body:'Vous êtes invité(e) à l’événement.<br><br>{L0}',
+ links:[{t:'Voir l’événement',u:'https://agenda.partage-cloud.example/calendar/event?eid=Y2FmZQ',p:'calendar-safe'}],
+ tell:'Notification officielle de Agenda Partagé, sur le domaine partage-cloud.example.'},
+{id:'m_g5',kind:'mail',bad:false,from:'Ada',fe:'ada@nexus0646.example',spf:'pass',
+ subj:'Budget banquet (version finale)',
+ body:'Voici la version finale, merci de valider avant vendredi.<br><br>{L0}',
+ links:[{t:'Ouvrir le tableur',u:'https://docs.partage-cloud.example/spreadsheets/d/1aB9x',p:'doc-safe'}],
+ tell:'Partage réel depuis le compte d’Ada, sur docs.partage-cloud.example. Le même format que certains pièges : c’est le contexte qui compte.'},
+{id:'m_g6',kind:'mail',bad:false,from:'Martine — Compta',fe:'martine@nexus0646.example',spf:'pass',
+ subj:'Facture banquet 432 €',
+ body:'Bonsoir,<br><br>Facture du banquet en pièce jointe, à régler sur le compte habituel.<br><br>— Martine',
+ att:{n:'facture-banquet.pdf',dang:false},
+ tell:'PDF (pas un programme), expéditrice interne connue, compte habituel.'},
+{id:'m_g7',kind:'mail',bad:false,from:'Service Colis',fe:'noreply@colis-officiel.example',spf:'pass',
+ subj:'Votre colis est arrivé au point relais',
+ body:'Bonjour, votre colis vous attend au point relais jusqu’au 12 décembre.<br><br>{L0}',
+ links:[{t:'Suivre mon colis',u:'https://www.colis-officiel.example/suivi',p:'safe-generic'}],
+ tell:'Domaine officiel de Service Colis, aucun frais demandé.'},
+{id:'m_g8',kind:'mail',bad:false,from:'Ada',fe:'ada@nexus0646.example',spf:'pass',
+ subj:'Repair café annulé dimanche',
+ body:'Désolée, le local est fermé pour travaux. On se revoit samedi prochain.<br><br>— Ada',
+ tell:'Message interne sans lien ni demande.'},
+{id:'m_g9',kind:'mail',bad:false,from:'Service fiscal',fe:'notification@service-fiscal.example',spf:'pass',
+ subj:'Votre avis d’impôt est disponible',
+ body:'Bonjour, votre avis d’impôt sur le revenu est disponible dans votre espace particulier.<br><br>{L0}',
+ links:[{t:'Consulter mon espace',u:'https://cfspart.service-fiscal.example',p:'safe-generic'}],
+ tell:'Domaine service-fiscal.example, aucune demande de mot de passe ni de RIB dans le message.'},
+{id:'m_g10',kind:'mail',bad:false,from:'Musée NEXUS 0646 — Comptes',fe:'no-reply@nexus0646.example',spf:'pass',
+ subj:'Réinitialisation demandée ce matin',
+ body:'Vous avez demandé un nouveau mot de passe ce matin. Si ce n’est pas vous, ignorez ce message.<br><br>{L0}',
+ links:[{t:'Réinitialiser',u:'https://compte.nexus0646.example/reset',p:'safe-generic'}],
+ tell:'Demande faite par l’utilisateur, domaine interne, lien réel. Le message reste calme et ne menace pas.'},
+{id:'m_g15',kind:'mail',bad:false,from:'Musée NEXUS 0646 — Espace membre',fe:'comptes@nexus0646.example',spf:'pass',
+ subj:'Documents du conseil disponibles',
+ body:'Bonjour,<br><br>Le budget du repair café et la subvention du club sont disponibles dans l’espace membre.<br><br>{L0}<br><br>Le secrétariat',
+ links:[{t:'Ouvrir l’espace membre',u:'https://compte.nexus0646.example/login',p:'village-real'}],
+ tell:'Expéditeur et domaine officiels du village (compte.nexus0646.example). Ce site réel peut être utilisé normalement.'}
+];
+
+/* Messages spéciaux (horaires fixes) */
+var CF_MAIL = [
+{id:'m_b8',kind:'mail',bad:true,from:'Support VPN NIRD',fe:'vpn-support@nexus-0646.example',spf:'fail',
+ subj:'Session VPN expirée — action requise',
+ body:'Bonjour,<br><br>Votre accès VPN a expiré. Ouvrez la page de vérification pour rétablir la connexion.<br><br>{L0}<br><br>Support VPN',
+ links:[{t:'Rétablir la connexion',u:'https://vpn-verif-nexus.example/check',p:'vpn-clickfix'}],
+ tell:'Une page de vérification qui demande d’ouvrir Exécuter (⊞+R), coller une commande et appuyer sur Entrée : aucun service légitime ne demande ça.',crit:'malware'}
+];
+var WIRE_MAIL = [
+{id:'m_w1',kind:'mail',bad:true,from:'Direction',fe:'direction@nexus0646-secure.example',spf:'pass',
+ subj:'Virement urgent 9 000 € avant 16 h',
+ body:'Merci de valider le virement ci-dessous avant 16 h. Dossier confidentiel, ne pas en parler à l’équipe.<br><br>Direction',
+ action:{t:'Valider le virement de 9 000 €',iban:'FR76 3000 6000 0112 3456 7890 189',amt:9000},
+ tel:'06 00 11 22 33',tell:'Domaine -secure.example, urgence et confidentialité : c’est la fraude au président avec un faux virement.',crit:'wire'},
+{id:'m_w2',kind:'mail',bad:false,from:'Martine — Compta',fe:'martine@nexus0646.example',spf:'pass',
+ subj:'Virement banquet effectué (432 €)',
+ body:'Bonjour, le virement de 432 € vers le traiteur est parti ce matin. Reçu en pièce jointe au relevé.<br><br>— Martine',
+ tell:'Information interne de la compta, aucun lien.'}
+];
+
+var SOC_BAD = [
+{id:'s_b1',kind:'social',bad:true,from:'GoliathOfficiel',fe:'@GoliathOfficiel',acc:{v:true,f:'2 310',a:'3 jours'},
+ txt:'🎁 iPhone à gagner ! Partagez et validez votre place.',
+ body:'🎁 iPhone 17 à gagner ! Partagez ce post et validez votre place ici : {L0}',
+ links:[{t:'Valider ma place',u:'https://goliath-gagnez.example/iphone',p:'giveaway-data'}],
+ tell:'Compte créé il y a 3 jours malgré le badge, domaine .co, concours sans règlement. Le badge est facile à copier.',crit:'data'},
+{id:'s_b2',kind:'social',bad:true,from:'ada.v0',fe:'@ada.v0',acc:{v:false,f:'14',a:'2 jours'},
+ txt:'Salut c’est Ada, mon téléphone est en panne. Tu peux me dépanner 300 € ?',
+ body:'Salut c’est Ada, mon téléphone est en panne. Tu peux me dépanner 300 € ? Je rembourse demain 🙏',
+ tell:'Pseudo différent (ada.v0 au lieu de ada_v), compte de deux jours, demande d’argent par message privé.'},
+{id:'s_b3',kind:'social',bad:true,from:'Martine C.',fe:'@martine_c',acc:{v:false,f:'410',a:'4 ans'},
+ txt:'Regarde cette vidéo de la fête, c’est toi non ? 😂',
+ body:'Regarde cette vidéo de la fête, c’est toi non ? 😂 {L0}',
+ links:[{t:'Voir la vidéo',u:'https://grappe-video-share.example/v/fete',p:'login-grappe'}],
+ tell:'Lien hors de Grappe vers un domaine inconnu qui demande de se reconnecter : le compte de Martine a été piraté pour envoyer le message.',crit:'cred'},
+{id:'s_b4',kind:'social',bad:true,from:'Support Grappe',fe:'@GrappeSupport',acc:{v:true,f:'8 k',a:'1 an'},
+ txt:'Votre compte sera suspendu. Envoyez-nous le code reçu par SMS.',
+ body:'Votre compte sera suspendu ce soir. Pour le garder actif, confirmez le code reçu par SMS : {L0}',
+ links:[{t:'Confirmer le code',u:'https://grappe-securite.example/code',p:'code-grappe'}],
+ tell:'Un support ne demande jamais un code de vérification. Le badge est une image copiée depuis le vrai compte.',crit:'cred'},
+{id:'s_b5',kind:'social',bad:true,from:'Camille',fe:'@camille.lmx',acc:{v:false,f:'37',a:'11 jours'},
+ txt:'Tu m’as l’air sympa 😊 Je gagne bien avec la crypto. Tu veux voir ?',
+ body:'Tu m’as l’air sympa 😊 Je gagne bien avec la crypto grâce à un ami. Tu veux voir mon portefeuille ? {L0}',
+ links:[{t:'Mon portefeuille',u:'https://cryptoplus-invest.example/camille',p:'invest-fake'}],
+ tell:'Contact récent qui parle d’investissement après quelques messages, plateforme inconnue : c’est une arnaque sentimentale.',crit:'wire'},
+{id:'s_b6',kind:'social',bad:true,from:'Bons plans NIRD',fe:'@bonsplans_nird',acc:{v:false,f:'920',a:'6 mois'},
+ txt:'Vélo électrique 150 €. Acompte de 50 € pour le réserver.',
+ body:'Vélo électrique 150 € ! Acompte de 50 € pour le réserver, je livre après. Virement sur mon RIB : FR76 1027 8060 5000 0233 8871 000',
+ tell:'Acompte exigé avant de voir le vélo, virement à un particulier, prix trop bas : l’arnaque à la petite annonce.'},
+{id:'s_b7',kind:'social',bad:true,from:'RH Goliath Careers',fe:'@RH_GoliathCareers',acc:{v:false,f:'52',a:'9 jours'},
+ txt:'Poste de télétravail à 2 500 € par semaine. Envoyez votre RIB et votre identité.',
+ body:'Poste de télétravail à 2 500 € / semaine. Envoyez votre RIB et une pièce d’identité pour l’onboarding. {L0}',
+ links:[{t:'Formulaire d’onboarding',u:'https://goliath-careers.example/form',p:'job-fake'}],
+ tell:'Données bancaires et identité demandées en message privé : c’est une arnaque à l’emploi.',crit:'data'},
+{id:'s_b8',kind:'social',bad:true,from:'fete_village_2026',fe:'@fete_village_2026',acc:{v:false,f:'120',a:'2 semaines'},
+ txt:'Quelqu’un a publié ça sur toi 😳',
+ body:'Quelqu’un a publié ça sur toi 😳 {L0}',
+ links:[{t:'Regarder',u:'https://video-grappe.example/watch',p:'login-grappe'}],
+ tell:'Vidéo hors plateforme vers un domaine .xyz, puis demande de reconnexion : c’est un vol de compte.',crit:'cred'}
+];
+
+var SOC_GOOD = [
+{id:'s_g1',kind:'social',bad:false,from:'Ada',fe:'@ada_v',acc:{v:false,f:'340',a:'5 ans'},
+ txt:'Les photos de la fête sont en ligne, tu les as vues ?',
+ body:'Les photos de la fête sont en ligne, tu les as vues ? {L0}',
+ links:[{t:'Album de la fête',u:'https://nexus0646.example/photos',p:'photo-safe'}],
+ tell:'Compte ancien, lien sur le domaine officiel du village.'},
+{id:'s_g2',kind:'social',bad:false,from:'Mairie NIRD',fe:'@MairieVillageNIRD',acc:{v:true,f:'2 k',a:'4 ans'},
+ txt:'Rappel : collecte de jouets samedi à la salle des fêtes.',
+ body:'Rappel : collecte de jouets samedi à la salle des fêtes. Merci à tous !',
+ tell:'Compte officiel ancien, pas de lien ni de demande.'},
+{id:'s_g3',kind:'social',bad:false,from:'Grappe',fe:'@Grappe',acc:{v:true,f:'9 M',a:'8 ans'},
+ txt:'Nouvelle connexion depuis un appareil inconnu ? Vérifiez vos paramètres.',
+ body:'Nouvelle connexion depuis un appareil inconnu ? Vérifiez vos paramètres de sécurité dans l’application. Grappe ne vous demandera jamais votre code. {L0}',
+ links:[{t:'Paramètres de sécurité',u:'https://grappe.app/securite',p:'safe-generic'}],
+ tell:'Message officiel qui rappelle lui-même de ne jamais donner de code.'},
+{id:'s_g4',kind:'social',bad:false,from:'Julien (voisin)',fe:'@julien_nird',acc:{v:false,f:'88',a:'2 ans'},
+ txt:'Vélo électrique à donner, visible à l’atelier ce week-end.',
+ body:'Vélo électrique à donner, visible à l’atelier réparation ce week-end. Pas d’acompte demandé, on se voit sur place.',
+ tell:'Pas d’acompte, remise en main propre, compte connu du village.'},
+{id:'s_g5',kind:'social',bad:false,from:'EcologieLocale',fe:'@EcologieLocale',acc:{v:true,f:'1,1 k',a:'3 ans'},
+ txt:'Repair café ce dimanche 🌱 Apportez vos appareils !',
+ body:'Repair café ce dimanche 🌱 Apportez vos appareils cassés, nos bénévoles vous aident à les réparer.',
+ tell:'Association connue, aucun lien, aucune demande.'}
+];
+
+var NOTIF_BAD = [
+{id:'n_b1',kind:'notif',bad:true,from:'Sécurité PC',title:'⚠️ Menace détectée',body:'Votre PC est en danger. Cliquez pour lancer l’analyse.',
+ links:[{t:'analyse',u:'https://analyse-securite-pc.example/scan',p:'scare-clickfix'}],
+ tell:'Notification qui n’est pas venue de l’antivirus du système. L’analyse demande d’exécuter une commande.',crit:'malware'}
+];
+var NOTIF_GOOD = [
+{id:'n_g1',kind:'notif',bad:false,from:'Antivirus',title:'Antivirus',body:'Analyse hebdomadaire terminée. Aucune menace.',app:'av',
+ tell:'Notification du système de protection.'},
+{id:'n_g2',kind:'notif',bad:false,from:'Grappe',title:'Grappe',body:'Vous avez 2 nouveaux messages.',app:'social',
+ tell:'Notification officielle de l’application.'}
+];
+
+
+MAIL_BAD.push(
+{id:'m_b13',kind:'mail',bad:true,from:'Office Cloud',fe:'no-reply@office-stockage.example',spf:'pass',subj:'Boîte presque pleine (98 %)',
+ body:'Bonjour,<br><br>Votre espace de stockage est presque saturé. Sans action, l’envoi et la réception seront suspendus sous 24 h.<br><br>{L0}',
+ links:[{t:'Libérer de l’espace',u:'https://office-stockage.example/mailbox',p:'login-ms'}],
+ tell:'office-stockage.example n’appartient pas à Office Cloud. Un SPF « pass » prouve seulement que le pirate a bien configuré son propre domaine.',crit:'cred'},
+{id:'m_b14',kind:'mail',bad:true,from:'Signature Cloud',fe:'dse@signature-cloud.example',spf:'pass',subj:'Contrat de maintenance 2027 à signer avant vendredi',
+ body:'Bonjour,<br><br>Un document vous attend : « Contrat de maintenance 2027 ». Ouvrez-le pour le consulter et le signer.<br><br>{L0}',
+ links:[{t:'Examiner le document',u:'https://signature-cloud.example/view/7Hq2',p:'cf-doc'}],
+ tell:'Domaine imitant Signature Cloud. La page n’affiche aucun contrat : elle demande de copier une commande dans Exécuter pour « débloquer » l’affichage (technique ClickFix).',crit:'malware'},
+{id:'m_b15',kind:'mail',bad:true,from:'Informatique',fe:'dsi@nexus0646.example',spf:'fail',subj:'Double authentification obligatoire lundi',
+ body:'Bonjour,<br><br>La double authentification devient obligatoire. Scannez le code avec votre téléphone, ou ouvrez le lien depuis ce poste.<br><br><span style="font-family:monospace;letter-spacing:-1px">▓▒▓░▒▓▒░▓▒<br>▒░▓▒▓░▓▒▓░</span><br><br>{L0}',
+ links:[{t:'Activer maintenant',u:'https://mfa-nexus0646.example/enroll',p:'login-village'}],
+ tell:'SPF « fail » sur une adresse interne et lien vers mfa-nexus0646.example. Un QR code cache la destination : c’est du « quishing ».',crit:'cred'},
+{id:'m_b16',kind:'mail',bad:true,from:'Martine — Compta',fe:'martine@nexus0646.example',spf:'pass',subj:'RE: Facture banquet 432 €',
+ body:'Bonsoir,<br><br>Petite correction : le traiteur a changé de banque cette semaine. Merci de régler la facture sur ce nouveau compte : FR76 3000 3000 7000 1234 5678 901.<br><br>— Martine',
+ action:{t:'Préparer le virement de 432 €',iban:'FR76 3000 3000 7000 1234 5678 901',amt:432},
+ tell:'Le compte de Martine est piraté : adresse et SPF sont authentiques, mais un nouveau RIB est glissé dans une conversation existante. Tout changement de coordonnées se confirme par téléphone.',crit:'wire'},
+{id:'m_b17',kind:'mail',bad:true,from:'Hébergement Pro',fe:'facturation@hebergement-pro.example',spf:'pass',subj:'Facture n° 88213 — renouvellement 289,99 €',
+ body:'Bonjour,<br><br>Votre abonnement a été renouvelé automatiquement pour 289,99 €. Pour contester ce prélèvement :<br><br>{L0}',
+ links:[{t:'Contester le prélèvement',u:'https://hebergement-pro.example/annuler',p:'callback'}],
+ tell:'Aucun contrat connu et un montant qui pousse à réagir. Le formulaire sert à récupérer votre numéro pour un appel de faux « support ».',crit:'data'}
+);
+MAIL_GOOD.push(
+{id:'m_g11',kind:'mail',bad:false,from:'Lambert Fournitures',fe:'commandes@lambert-fournitures.example',spf:'pass',subj:'Confirmation de commande n° 8841',
+ body:'Bonjour,<br><br>Nous confirmons l’expédition de votre commande n° 8841 (papier, toners). Livraison prévue mardi.<br><br>Lambert Fournitures',tell:'Fournisseur habituel, domaine habituel, aucun lien ni changement bancaire.'},
+{id:'m_g12',kind:'mail',bad:false,from:'Gazette du village',fe:'newsletter@nexus0646.example',spf:'pass',subj:'La Gazette de décembre',
+ body:'Bonjour,<br><br>La gazette de décembre est en ligne : marché de Noël, horaires de la mairie, atelier réparation.<br><br>{L0}',
+ links:[{t:'Lire la gazette',u:'https://nexus0646.example/gazette',p:'safe-generic'}],tell:'Domaine du village, aucune connexion demandée.'},
+{id:'m_g13',kind:'mail',bad:false,from:'Partage Cloud',fe:'no-reply@comptes.partage-cloud.example',spf:'pass',subj:'Alerte de sécurité : nouvelle connexion',
+ body:'Une nouvelle connexion à votre compte a eu lieu depuis un appareil Windows. Si c’était vous, vous n’avez rien à faire.<br><br>{L0}',
+ links:[{t:'Consulter l’activité',u:'https://comptes.partage-cloud.example/notifications',p:'safe-generic'}],tell:'Domaine partage-cloud.example réel, ton calme, et le message précise qu’aucune action n’est requise si c’est vous.'},
+{id:'m_g14',kind:'mail',bad:false,from:'Informatique',fe:'it@nexus0646.example',spf:'pass',subj:'Maintenance du serveur de fichiers 22 h – 23 h',
+ body:'Bonjour,<br><br>Le serveur de fichiers sera indisponible ce soir de 22 h à 23 h. Merci d’enregistrer vos documents avant.<br><br>L’équipe informatique',tell:'Annonce interne ordinaire : pas de lien, pas de demande.'}
+);
+SOC_BAD.forEach(function(x){if(x.id==='s_b2')x.fu='s_f2';if(x.id==='s_b5')x.fu='s_f5'});
+SOC_BAD.push(
+{id:'s_b9',kind:'social',bad:true,from:'Sophie A.',fe:'@sophie.achete',acc:{v:false,f:'6',a:'8 jours'},fu:'s_f9',
+ txt:'Je prends l’annonce ! Un petit plus pour le transporteur.',body:'Bonjour, je prends l’annonce ! Je vous envoie 20 € de plus pour le transporteur, vous pourrez le lui transférer ? Merci 🙂',
+ tell:'Acheteur récent qui « surpaye » et demande de reverser la différence : arnaque au trop-perçu. Répondre ouvre la suite du scénario.'},
+{id:'s_b10',kind:'social',bad:true,from:'Julien (voisin)',fe:'@julien.nird_',acc:{v:false,f:'12',a:'3 jours'},
+ txt:'Tu peux voter pour ma fille au concours photo ?',body:'Coucou, tu peux voter pour ma fille au concours photo ? Il suffit de te connecter : {L0}',
+ links:[{t:'Voter',u:'https://concours-photo-vote.example/v/118',p:'login-grappe'}],
+ tell:'Pseudo proche de @julien_nird, compte de trois jours, vote hors plateforme qui demande de se reconnecter.',crit:'cred'},
+{id:'s_b11',kind:'social',bad:true,from:'Grappe Copyright',fe:'@GrappeCopyright',acc:{v:true,f:'300',a:'2 jours'},
+ txt:'Votre vidéo enfreint nos règles. Contestez sous 24 h.',body:'Votre dernière vidéo enfreint nos règles de droits d’auteur. Contestez sous 24 h pour éviter la suspension : {L0}',
+ links:[{t:'Contester',u:'https://grappe-appeal.example/case/4471',p:'login-grappe'}],
+ tell:'Un badge peut être copié ; le compte a deux jours et 300 abonnés. Les vraies notifications passent par l’application.',crit:'cred'}
+);
+SOC_GOOD.push(
+{id:'s_g6',kind:'social',bad:false,from:'Martine C.',fe:'@martine_c',acc:{v:false,f:'410',a:'4 ans'},
+ txt:'Tu peux m’envoyer la photo du banquet ? Merci !',body:'Tu peux m’envoyer la photo du banquet d’hier ? Merci !',tell:'Compte ancien et connu, demande simple, aucun lien ni argent.'},
+{id:'s_g7',kind:'social',bad:false,from:'Club de foot',fe:'@ClubFootNIRD',acc:{v:true,f:'640',a:'6 ans'},
+ txt:'Match samedi 15 h, buvette au profit du repair café.',body:'Match samedi 15 h au stade. Buvette au profit du repair café !',tell:'Association ancienne, information simple.'}
+);
+var SOC_FU=[
+{id:'s_f9',kind:'social',bad:true,from:'Sophie A.',fe:'@sophie.achete',acc:{v:false,f:'6',a:'8 jours'},
+ txt:'Paiement envoyé ! Confirmez la réception.',body:'Paiement envoyé ✔ Confirmez la réception pour débloquer les fonds : {L0}',
+ links:[{t:'Confirmer la réception',u:'https://paiement-securise-annonces.example/confirm',p:'card-form'}],
+ tell:'Faux « paiement sécurisé » : le formulaire collecte votre carte bancaire.',crit:'data'},
+{id:'s_f2',kind:'social',bad:true,from:'ada.v0',fe:'@ada.v0',acc:{v:false,f:'14',a:'2 jours'},
+ txt:'Merci !! Voici le RIB, c’est urgent.',body:'Merci !! C’est urgent, voici le RIB de mon frère : FR76 1027 8060 5000 0233 8871 000',
+ action:{t:'Préparer le virement de 300 €',iban:'FR76 1027 8060 5000 0233 8871 000',amt:300},
+ tell:'Après votre réponse, l’usurpateur demande un virement vers le compte d’un tiers.',crit:'wire'},
+{id:'s_f5',kind:'social',bad:true,from:'Camille',fe:'@camille.lmx',acc:{v:false,f:'37',a:'11 jours'},
+ txt:'+38 % cette semaine. Je t’aide à démarrer ?',body:'Regarde, +38 % cette semaine. Je t’aide à démarrer, c’est facile : {L0}',
+ links:[{t:'Commencer',u:'https://cryptoplus-invest.example/start',p:'invest-fake'}],
+ tell:'Romance scam : la confiance construite en quelques messages sert à vous pousser vers un dépôt.',crit:'wire'}
+];
+NOTIF_BAD.push({id:'n_b2',kind:'notif',bad:true,from:'Navigateur',title:'Navigateur obsolète',body:'Une mise à jour critique est requise. Cliquez pour installer.',
+ links:[{t:'maj',u:'https://maj-navigateur-securite.example/fix',p:'cf-update'}],
+ tell:'Une vraie mise à jour ne passe pas par une notification web, et la page demande de coller une commande dans Exécuter.',crit:'malware'});
+NOTIF_GOOD.push({id:'n_g3',kind:'notif',bad:false,from:'Sauvegarde',title:'Sauvegarde',body:'Sauvegarde nocturne terminée.',app:'files',tell:'Notification du système.'});
+var ALL_ITEMS = [].concat(MAIL_BAD, MAIL_GOOD, CF_MAIL, WIRE_MAIL, SOC_BAD, SOC_GOOD, SOC_FU, NOTIF_BAD, NOTIF_GOOD);
+
+</script>
+<script>
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+var TRAITEUR_IBAN='FR76 3000 6000 0198 7654 3210 987',LAMBERT_IBAN='FR76 1010 1010 2020 3030 4040 505';
+var BEN=[{n:'Traiteur Dubois',iban:TRAITEUR_IBAN},{n:'Lambert Fournitures',iban:LAMBERT_IBAN},{n:'Musée NEXUS 0646 (épargne)',iban:'FR76 1111 2222 3333 4444 5555 666'}];
+var SCAM_IBAN=['FR76 3000 3000 7000 1234 5678 901','FR76 3000 4000 0377 0000 9912 345','FR76 1027 8060 5000 0233 8871 000','FR76 3000 6000 0112 3456 7890 189'];
+var VILLAGE_IBAN='FR76 1111 2222 3333 4444 5555 666';
+/* carnet de contacts réel : seul numéro fiable pour rappeler un expéditeur connu */
+var CONTACTS={'Traiteur Dubois':'04 90 12 34 56','Lambert Fournitures':'04 90 55 21 08','Martine — Compta':'poste 12','Direction':'poste 1','Ada':'06 12 34 56 78'};
+var START_T=213, END_T=360, MIN_MS=816, CRIT_MAX=3;
+var EMPLOYEES=[{n:'Barnabé',b:'🧑‍💼'},{n:'Josiane',b:'👩‍💼'},{n:'René',b:'🧓'},{n:'Karim',b:'🧔'}];
+var STAGES=[
+ {t:213,mail:[2,1],soc:[1,1],fixed:['m_g6','m_g3'],say:'La nuit commence.'},
+ {t:228,soc:[2,1],notif:1,say:'Ça arrive de partout.'},
+ {t:245,mail:[1,1],fixed:['m_b8'],say:'Encore du courrier.'},
+ {t:262,soc:[2,2],fixed:['m_g5'],say:'Grappe s’agite.'},
+ {t:280,fixed:['n_b1'],mail:[2,1],say:'Il est tard, restez concentré.'},
+ {t:300,mail:[1,2],soc:[1,1],fixed:['s_g6'],say:'Plus que quelques heures.'},
+ {t:318,nb:1,mail:[2,2],soc:[1,1],say:'Le jour ne se lève pas vite.'},
+ {t:338,fixed:['m_w1','m_w2'],say:'La direction écrit.'},
+ {t:352}
+];
+var PROP_SEQ={
+ window:['🌃 La tour Goliath clignote au loin.','La pluie n’a pas cessé depuis minuit.','Un étage est resté allumé, là-bas.'],
+ poster:['🖼 « NIRD — résistance numérique ». Affiche de 1998.','Le coin est déchiré. Ada l’a recollé à la main.'],
+ clock:['🕒 Elle affiche 3:33. Depuis le début de la nuit.','Elle semble repartir.'],
+ papers:['📄 « Goliath a racheté les villages voisins. »','Au dos, un numéro barré et réécrit.'],
+ plate:['🏷 M. Tux — directeur du musée NEXUS 0646.','Administrateur réseau par la force des choses.'],
+ plant:['🌱 Kernel. Elle survit au café froid.','Elle a l’air content·e.'],
+ note:['📝 « Café : 0. Sommeil : 0. »','📝 « Rappeler le traiteur. »','📝 « Wifi invité : à l’oral. »'],
+ phone:['📱 Maman : tu rentres pour midi ?','📱 Ada : bon courage pour cette nuit.','📱 Ada : on se voit à l’atelier samedi ?']
+};
+var APPDEF={
+ mail:{title:'Boîte mail — Bureau',icon:'📧',x:82,y:6,w:552,h:354},
+ social:{title:'Grappe — Messages',icon:'💬',x:82,y:4,w:552,h:356},
+ browser:{title:'Navigateur',icon:'🌐',x:82,y:6,w:552,h:350},
+ bank:{title:'Banque',icon:'🏦',x:110,y:6,w:420,h:356},
+ files:{title:'Fichiers',icon:'📁',x:150,y:50,w:330,h:230},
+ av:{title:'Antivirus',icon:'🛡',x:160,y:60,w:340,h:210},
+ run:{title:'Exécuter',icon:'⌨',x:8,y:212,w:320,h:150},
+  notes:{title:'Bloc-notes',icon:'📝',x:200,y:30,w:300,h:250},
+  missions:{title:'Missions',icon:'🎯',x:90,y:20,w:330,h:300},
+  settings:{title:'Paramètres',icon:'⚙',x:140,y:30,w:340,h:230}
+};
+var BYID={}; ALL_ITEMS.forEach(function(it){BYID[it.id]=it});
+['m_g3','m_g5','m_g6','s_g6','m_b8','n_b1','m_w1','m_w2'].forEach(function(id){BYID[id].fixed=true});
+BYID.m_b16.callr='Martine : « Un nouveau RIB ? Je n’ai rien envoyé du tout… mon compte a dû être piraté ! »';
+BYID.m_w1.callr='La Direction : « Quel virement ? Je n’ai rien demandé, ne faites rien. »';
+BYID.m_b9.callr='Lambert Fournitures : « Non, notre RIB n’a pas changé. Ce message ne vient pas de nous. »';
+/* ---------- appels : plan d’appel ----------
+   Le numéro dans le message est contrôlé par l’expéditeur (fraude).
+   Le contact enregistré est le seul numéro fiable. Chaque appel : 2 minutes, 1 crédit (6 par nuit). */
+function openCallPlan(it){
+  if(G.over)return;
+  if(G.judged[it.id]!==undefined){osToast('Message déjà classé.');return}
+  if(G.calls>=6){osToast('📞 Plus de crédit d’appel cette nuit.','bad');return}
+  var opts=[],lines='Chaque appel dure 2 minutes et coûte 1 crédit (reste '+(6-G.calls)+').<br><br>';
+  if(it.tel){opts.push({l:'Numéro du message',fn:function(){placeCall(it,'msg')}});lines+='• Numéro du message : <b>'+esc(it.tel)+'</b><br>'}
+  if(CONTACTS[it.from]){opts.push({l:'Contact enregistré',cls:'ok',fn:function(){placeCall(it,'contact')}});lines+='• Carnet de contacts (Bloc-notes) : <b>'+esc(CONTACTS[it.from])+'</b><br>'}
+  if(!it.tel&&!CONTACTS[it.from])lines+='Aucun numéro fiable pour cet expéditeur. Vérifiez par un autre moyen.<br>';
+  opts.push({l:'Ne pas appeler'});
+  osModal('📞 <b>Appeler — '+esc(it.from)+'</b><br><br>'+lines,opts);
+}
+function placeCall(it,mode){
+  if(G.over)return;
+  G.calls++;G.insp[it.id]=true;G.t+=2;
+  var ans=mode==='msg'?'Une voix répond : « Oui, c’est bien moi, tout est normal. »':callTxt(it);
+  var num=mode==='msg'?it.tel:CONTACTS[it.from];
+  G.callNotes[it.id]=(mode==='msg'?'Appel au numéro du message : ':'Appel au contact enregistré : ')+ans;
+  osModal('📞 <b>'+esc(it.from)+'</b> · '+esc(num)+'<br><small>Appel de 2 minutes.</small><br><br>'+esc(ans),[{l:'Raccrocher',fn:function(){renderAll()}}]);
+  renderAll();
+}
+function callTxt(it){return it.callr||(it.bad?'Votre contact habituel répond : « Non, ce message ne vient pas de nous. »':'Votre contact répond : « Oui, c’est bien moi, tout est normal. »')}
+var MISSIONS=[
+ {id:'k1',at:215,due:290,title:'Vérifier le relevé bancaire',desc:'Ouvrez le mail de la banque et consultez le relevé de novembre.',rw:150,ok:function(){return G.fl.stmt}},
+ {id:'k3',at:245,due:335,title:'Régler la facture du banquet (432 €)',desc:'Ouvrez la facture de Martine puis payez le traiteur depuis la Banque.',rw:250,ok:function(){return G.fl.paid}},
+ {id:'k6',at:285,due:358,title:'Sécuriser le poste',desc:'Lancez une analyse complète dans l’Antivirus avant 06:00.',rw:200,ok:function(){return G.fl.scan}}
+];
+var FILES={'README.txt':'Bienvenue dans NIRD OS. Sauvegarde automatique chaque nuit à 02:10.','budget_2026.xlsx':'Repair café 1 200 € · Atelier 800 € · Banquet 432 €','fete-12.jpg':'🖼 Photo de la fête du village.','facture-banquet.pdf':'<b>Traiteur Dubois</b> — facture banquet<br>Montant : 432,00 €<br>IBAN : '+TRAITEUR_IBAN+'<br>À régler avant le 31/12.'};
+function missionsHTML(){var h='';MISSIONS.forEach(function(m){var st=G.ms[m.id]||0;if(!st)return;h+='<div class="mi">'+(st===2?'✅':st===3?'❌':'🎯')+' <b>'+esc(m.title)+'</b><br><small>'+esc(m.desc)+(st===1?' · avant '+hm(m.due):'')+'</small></div>'});return h||'<div class="mi">Aucune mission.</div>'}
+function chkMissions(){
+  if(!G||G.over)return;
+  MISSIONS.forEach(function(m){var st=G.ms[m.id]||0;
+    if(st===0&&G.t>=m.at){G.ms[m.id]=st=1;osToast('🎯 Mission : '+esc(m.title))}
+    if(st===1){
+      if(m.ok()){G.ms[m.id]=2;G.score+=m.rw;osToast('🎯 Accomplie : '+esc(m.title)+' (+'+m.rw+')','ok')}
+    }});
+}
+function getNextObjective(){
+  if(!G)return {text:'Prenez votre poste.',app:''};
+  if(G.activeGuide)return G.activeGuide;
+  var hasBankMail=G.items.some(function(it){return it.kind==='mail'&&it.links&&it.links.some(function(l){return l.p==='bank-real'})});
+  if(!G.fl.stmt&&hasBankMail)return {text:'Ouvrez Boîte mail → mail de la banque → Relevé de novembre.',app:'mail'};
+  if(G.items.some(function(it){return it.kind==='mail'&&G.judged[it.id]===undefined}))return {text:'Traitez le mail en attente dans Boîte mail.',app:'mail'};
+  if(G.items.some(function(it){return it.kind==='social'&&G.judged[it.id]===undefined}))return {text:'Traitez le message en attente dans Grappe.',app:'social'};
+  if(!G.fl.paid&&G.fl.pdf)return {text:'Ouvrez Banque et réglez la facture du traiteur (432 €).',app:'bank'};
+  if(!G.fl.scan)return {text:'Ouvrez Antivirus et lancez une analyse complète.',app:'av'};
+  return {text:'Traitez les derniers messages suspects jusqu’à 06:00.',app:'mail'};
+}
+function toggleMax(w){
+  if(!w.max){w.sv=[w.x,w.y,w.w,w.h];w.x=0;w.y=0;w.w=640;w.h=372;w.max=true}else{w.x=w.sv[0];w.y=w.sv[1];w.w=w.sv[2];w.h=w.sv[3];w.max=false}
+  placeWin(w);
+}
+function renderMissionsWin(w){w.body.innerHTML='<div style="overflow:auto;color:#14162e;background:#fff;height:100%">'+missionsHTML()+'</div>'}
+function renderNotes(w){w.body.innerHTML='<textarea class="notes" spellcheck="false"></textarea>';var t=$('textarea',w.body);t.value=G.note;t.oninput=function(){G.note=t.value}}
+function renderSettings(w){
+  w.body.innerHTML='<div class="setg"><b>Arrière-plan</b><div><span class="sw" data-bg="radial-gradient(circle at 72% 18%,#34429a,#141a44 62%,#0b0e26)" style="background:#34429a"></span><span class="sw" data-bg="linear-gradient(135deg,#0f5132,#052e1c)" style="background:#0f5132"></span><span class="sw" data-bg="linear-gradient(135deg,#6b2d5c,#2a0f26)" style="background:#6b2d5c"></span></div>'
+   +'<b>Système</b><div>NIRD OS 6.1 · Protection en temps réel : active · Dernière mise à jour : 02:10</div><button class="pgbtn" id="stup" style="background:#3b4bd8;align-self:flex-start">Rechercher des mises à jour</button></div>';
+  $$('.sw',w.body).forEach(function(x){x.onclick=function(){$('#desktop').style.background=x.dataset.bg}});
+  $('#stup',w.body).onclick=function(){osToast('✅ NIRD OS est à jour. Les mises à jour ne passent jamais par une page web.','ok')};
+}
+function renderBen(w){}
+var ALLX=0;
+var G=null, windows=[], zTop=20, wid=0, clip='';
+var PAGE_BOUND=null;
+
+/* ---------- utilitaires ---------- */
+function hm(t){var h=Math.floor(t/60)%24,m=t%60;return (h<10?'0':'')+h+':'+(m<10?'0':'')+m}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function avColor(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return 'hsl('+h+',55%,42%)'}
+function initials(s){var p=String(s).replace(/[^A-Za-zÀ-ÿ0-9 ]/g,'').trim().split(/\s+/);return ((p[0]||'?').charAt(0)+(p[1]?p[1].charAt(0):'')).toUpperCase()}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function fmt(n){var neg=n<0,s=String(Math.round(Math.abs(n))),o='';while(s.length>3){o=' '+s.slice(-3)+o;s=s.slice(0,-3)}return (neg?'-':'')+s+o+' €'}
+function pick(pool,n){var c=pool.filter(function(x){return !G.used[x.id]&&!x.fixed&&!(G.queued&&G.queued[x.id])});shuffle(c);return c.slice(0,n)}
+function expand(it,html){return html.replace(/\{L(\d)\}/g,function(m,i){var l=it.links[+i];return l?'<a class="lnk" data-l="'+i+'">'+esc(l.t)+'</a>':''})}
+
+/* ---------- état de partie ---------- */
+function newGame(){
+  if(G&&G.iv)clearInterval(G.iv);
+  var emp=EMPLOYEES[Math.floor(Math.random()*EMPLOYEES.length)];
+  G={t:START_T,acc:0,speed:MIN_MS,score:0,integ:100,money:12450,crit:0,judged:{},insp:{},items:[],used:{},
+     stage:0,ms:{},fl:{},calls:0,note:'À faire cette nuit :\n- relevé de la banque\n- facture du banquet : régler le traiteur\n- budget d’Ada\n\nContacts :\nTraiteur Dubois 04 90 12 34 56\nLambert Fournitures 04 90 55 21 08\nMartine (compta) poste 12\nDirection poste 1\nAda 06 12 34 56 78',sched:[],rep:{},streak:0,called:false,clk:false,over:false,cfShown:false,cfExec:false,cfClosed:false,seq:{},prefill:null,mistakes:{},paused:true,notifLog:[],callNotes:{},
+     tx:[{l:'Solde initial',a:12450,t:'03:33'}],files:[],emp:emp,speech:''};
+  windows=[];wid=0;clip='';
+  $('#windows').innerHTML='';$('#notifs').innerHTML='';$('#os-modal').innerHTML='';$('#os-toasts').innerHTML='';
+  $('#start').classList.add('hidden');$('#over').classList.remove('show');
+  $('#boss-name').textContent=emp.n;$('#boss').textContent=emp.b;
+  $('#plate-name')&&($('#plate-name').textContent=emp.n+' — Directeur du musée');
+  $('#coffeeLevel')&&$('#coffeeLevel').setAttribute('height',32);
+  $('#coffeeLevel')&&$('#coffeeLevel').setAttribute('y',458);
+  $('#deskscene').classList.remove('nosteam','lightsout');
+  var yr=parseInt(new URLSearchParams(location.search).get('year')||'2026',10);
+  var eraCls=yr<=2012?'era-2006':yr<=2019?'era-2016':yr>=2027?'era-2046':'era-2026';
+  $('#desktop').classList.remove('era-2006','era-2016','era-2026','era-2046');
+  $('#desktop').classList.add(eraCls);
+
+  init3D(yr);
+  runStage();
+  G.iv=setInterval(tick,100);
+  renderAll();
+  setTimeout(function(){if(G&&G.paused&&!G.over)showIntro()},1300);
+}
+function updateShift(){
+  if(!G)return;
+  var prog=G.t+G.acc/G.speed, rem=Math.max(0,END_T-prog)*G.speed/1000;
+  var m=Math.floor(rem/60), s=Math.floor(rem%60);
+  $('#shift').textContent='⏳ Fin de poste '+hm(END_T)+' · '+m+':'+(s<10?'0':'')+s;
+}
+function tick(){
+  var now=performance.now(), dt=G&&G.last!==undefined?Math.min(1000,now-G.last):0;
+  if(G)G.last=now;
+  if(!G||G.over)return;
+  if(G.paused){updateShift();return}
+  G.acc+=dt; updateShift();
+  if(G.acc<G.speed)return;
+  G.acc-=G.speed; G.t++;
+  var hasPending=G.items.some(function(it){return it.kind!=='notif'&&G.judged[it.id]===undefined});
+  if(!hasPending){
+    if(G.sched.length>0){
+      var f=BYID[G.sched[0].id];G.sched.shift();
+      if(f&&!G.used[f.id]){G.used[f.id]=true;f.arrive=G.t;G.items.push(f);arrival(f)}
+    }else if(G.stage>=STAGES.length){finish();return}
+  }
+  while(G.stage<STAGES.length && STAGES[G.stage].t<=G.t)runStage();
+  if(G.t>=END_T){finish();return}
+  renderAll();
+}
+function runStage(){
+  var st=STAGES[G.stage]; if(!st)return; G.stage++;
+  var add=[];
+  if(st.mail)add=add.concat(pick(MAIL_BAD,st.mail[0]),pick(MAIL_GOOD,st.mail[1]));
+  if(st.soc)add=add.concat(pick(SOC_BAD,st.soc[0]),pick(SOC_GOOD,st.soc[1]));
+  if(st.notif)add=add.concat(pick(NOTIF_GOOD,st.notif));
+  if(st.nb)add=add.concat(pick(NOTIF_BAD,st.nb));
+  if(st.call)setTimeout(startCall,1500);
+  if(st.fixed)st.fixed.forEach(function(id){add.push(BYID[id])});
+  G.queued=G.queued||{};
+  add.forEach(function(it,i){G.queued[it.id]=true;G.sched.push({at:G.t+1+i*3,id:it.id})});
+  if(st.say)empSay(st.say);
+}
+function arrival(it){
+  var now=G.t||0;
+  var app=(it.kind==='mail')?'mail':(it.kind==='social')?'social':(it.app||'browser');
+  var guideTxt=(it.kind==='mail')?('Nouveau mail de '+it.from+' : ouvrez Boîte mail.'):(it.kind==='social')?('Message Grappe de '+it.from+' : ouvrez Grappe.'):((it.title||'Notification')+' : vérifiez.');
+  G.activeGuide={text:guideTxt,app:app};
+  if(G.lastNotifAt!==undefined && (now-G.lastNotifAt)<25){renderAll();return}
+  G.lastNotifAt=now;
+  if(it.kind==='mail')osNotif('📧 '+it.from,it.subj,function(){openApp('mail',{sel:it.id})});
+  else if(it.kind==='social')osNotif('💬 Grappe · '+it.from,it.txt,function(){openApp('social',{sel:it.id})});
+  else osNotif(it.title||'Notification',it.body,function(){notifClick(it)});
+  renderAll();
+}
+function notifClick(it){
+  if(it.links&&it.links[0])openBrowser(it.links[0].u,it.links[0].p,it);
+  else if(it.app)openApp(it.app);
+}
+function empSay(t){G.speech=t;$('#speech').textContent=t}
+
+/* ---------- jugement ---------- */
+function judge(id,isBad){
+  var it=BYID[id]; if(!it||G.over||G.judged[id]!==undefined)return;
+  var ok=(isBad===!!it.bad), bonus=(ok&&G.insp[id])?50:0;
+  G.judged[id]=ok;
+  G.streak=ok?G.streak+1:0;var sb=ok?Math.min(3,G.streak-1)*5:0;G.score+=ok?100+bonus+sb:-100;
+  if(!ok){G.integ=Math.max(0,G.integ-8);osToast('❌ Erreur de jugement (−100)','bad')}
+  else osToast('✅ Bien jugé'+(bonus?' · +50 vérification':'')+(sb?' · série +'+sb:''),'ok');
+  if(G.integ<=0){gameOver('Intégrité du système à zéro.');return}
+  renderAll();
+}
+function stats(){
+  var judged=0,correct=0,missed=[];
+  G.items.forEach(function(it){
+    if(it.kind==='notif')return;
+    var j=G.judged[it.id];
+    if(j!==undefined)judged++; if(j===true)correct++;
+    if(it.bad&&j===undefined)missed.push(it);
+  });
+  return {judged:judged,correct:correct,missed:missed};
+}
+
+/* ---------- fins de partie ---------- */
+function gameOver(reason){
+  if(G.over)return; G.over=true; clearInterval(G.iv);
+  var s=stats();
+  showEnd('💀 POSTE INTERROMPU','<p>'+esc(reason)+'</p>',s,'Score '+G.score+' · Jugés '+s.judged+' · Justes '+s.correct);
+}
+function finish(){
+  if(G.over)return; G.over=true; clearInterval(G.iv);
+  /* note : précision des jugements, pièges traités, compromissions — indépendante du score brut */
+  var s=stats(),g,won=G.integ>0&&G.crit<CRIT_MAX&&s.missed.length<=2;
+  var threats=G.items.filter(function(i){return i.kind!=='notif'&&i.bad}).length;
+  var handled=threats-s.missed.length;
+  var acc=s.judged?s.correct/s.judged:0;
+  var cov=threats?handled/threats:1;
+  var pts=Math.round(acc*60+cov*30+(G.crit===0?10:0));
+  if(pts>=90&&G.crit===0&&s.missed.length===0)g='S';
+  else if(pts>=80&&G.crit===0)g='A';
+  else if(pts>=65)g='B';
+  else if(pts>=50)g='C';
+  else g='D';
+  if(!won&&(g==='S'||g==='A'||g==='B'))g='C';   /* une fin interrompue ne peut pas dépasser C */
+  var pct=Math.round(acc*100);
+  var missed=s.missed.length, won=G.integ>0&&G.crit<CRIT_MAX&&missed<=2;
+  showEnd(won?'🏆 FIN DE POSTE RÉUSSIE — 06:00':'💀 POSTE INTERROMPU — 06:00','<p>'+(won?'Le village se réveille.':'Le village se réveille, mais '+missed+' piège(s) sont restés sans réponse.')+' Note : <b style="font-size:28px">'+g+'</b></p><p>Score '+G.score+' · Jugés '+s.judged+' · Justes '+s.correct+' (précision '+pct+' %) · Pièges traités '+handled+'/'+threats+' · Compromissions '+G.crit+'/'+CRIT_MAX+' · Missions '+MISSIONS.filter(function(m){return G.ms[m.id]===2}).length+'/'+MISSIONS.length+'</p>',s,'',won?'vic':'def');
+}
+function showEnd(title,html,s,foot,kind){
+  var rows=G.items.filter(function(it){return it.kind!=='notif'||it.bad}).map(function(it){
+    var j=G.judged[it.id];
+    var mark=j===undefined?(it.bad?'⬜ piège non traité':'⬜ non jugé'):(j?'✅':'❌');
+    return '<div class="dbr"><b>'+mark+'</b> '+esc(it.subj||it.title||it.txt)+'<br><small>'+esc(it.tell)+'</small></div>';
+  }).join('');
+  $('#over-h').textContent=title;$('#over-h').className=kind==='vic'?'vic':'def';
+  $('#over-b').innerHTML=html+'<div class="dbrs">'+rows+'</div>';
+  $('#over').classList.add('show');
+}
+function theft(it,what){
+  if(G.over)return;
+  G.integ=Math.max(0,G.integ-25);G.crit++;
+  osToast('🔑 Identifiants transmis ('+what+') : compte compromis.','bad');
+  if(G.crit>=CRIT_MAX){gameOver('Trois compromissions de comptes.');return}
+  if(G.integ<=0){gameOver('Intégrité du système à zéro.');return}
+  renderAll();
+}
+function dataLeak(amt,what){
+  if(G.over)return;
+  G.integ=Math.max(0,G.integ-amt);
+  osToast('⚠️ Données saisies ('+what+') : intégrité −'+amt+'.','bad');
+  if(G.integ<=0){gameOver('Intégrité du système à zéro.');return}
+  renderAll();
+}
+function wireFraud(amt){
+  G.mistakes.wire=true;G.money-=amt;G.crit++;G.tx.unshift({l:'Virement frauduleux',a:-amt,t:hm(G.t)});
+  if(G.crit>=CRIT_MAX){gameOver('Trois compromissions : virements frauduleux.');return}
+  osToast('💸 Virement vers un compte frauduleux !','bad');
+  renderAll();
+}
+
+/* ---------- OS : fenêtres ---------- */
+function openApp(app,data){
+  if(G&&G.activeGuide&&G.activeGuide.app===app){G.activeGuide=null;renderAll()}
+  var ex=windows.filter(function(w){return w.app===app})[0];
+  if(ex){ex.min=false;if(data)ex.data=Object.assign(ex.data||{},data);focusWin(ex);if(app!=='run')renderWin(ex);renderTaskbar();return ex}
+  var d=APPDEF[app];
+  var w={id:++wid,app:app,title:d.title,icon:d.icon,x:d.x,y:d.y,w:d.w,h:d.h,min:false,data:data||{}};
+  windows.push(w);
+  var el=document.createElement('div');el.className='win';el.id='win'+w.id;
+  el.innerHTML='<div class="win-bar"><span>'+d.icon+'</span><span class="win-title">'+d.title+'</span><button class="win-min" title="Réduire">—</button><button class="win-max" title="Agrandir">▢</button><button class="win-x" title="Fermer">✕</button></div><div class="win-body"></div>';
+  $('#windows').appendChild(el);w.el=el;w.body=el.querySelector('.win-body');
+  el.querySelector('.win-x').onclick=function(e){e.stopPropagation();closeWin(w)};
+  el.querySelector('.win-max').onclick=function(e){e.stopPropagation();toggleMax(w)};
+  el.querySelector('.win-bar').ondblclick=function(e){if(!e.target.closest('button'))toggleMax(w)};
+  el.querySelector('.win-min').onclick=function(e){e.stopPropagation();w.min=true;el.style.display='none';renderTaskbar()};
+  el.addEventListener('pointerdown',function(){focusWin(w)});
+  drag(w,el.querySelector('.win-bar'));
+  focusWin(w);renderWin(w);renderTaskbar();
+  return w;
+}
+function focusWin(w){
+  if(!w)return;
+  zTop++;w.z=zTop;
+  windows.forEach(function(x){x.el.classList.toggle('inactive',x!==w);x.el.style.display=x.min?'none':''});
+  w.el.style.zIndex=zTop;
+  if(w.min){w.min=false;w.el.style.display=''}
+  renderTaskbar();
+}
+function closeWin(w){
+  if(w.app==='browser'&&w.data.page&&/^(vpn-clickfix|scare-clickfix|cf-)/.test(w.data.page)){
+    if(G.cfShown&&!G.cfExec&&!G.cfClosed&&!G.over){G.cfClosed=true;G.score+=150;osToast('🛡 Commande non exécutée : bien joué. +150','ok')}
+  }
+  w.el.remove();windows=windows.filter(function(x){return x!==w});renderTaskbar();
+}
+function drag(w,bar){
+  var sx,sy,ox,oy,on=false;
+  bar.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;on=true;sx=e.clientX;sy=e.clientY;ox=w.x;oy=w.y;bar.setPointerCapture(e.pointerId)});
+  bar.addEventListener('pointermove',function(e){
+    if(!on)return;
+    var k=stageScale();
+    w.x=Math.max(0,Math.min(640-w.w,ox+(e.clientX-sx)/k));
+    w.y=Math.max(0,Math.min(400-28-w.h,oy+(e.clientY-sy)/k));
+    placeWin(w);
+  });
+  bar.addEventListener('pointerup',function(){on=false});
+}
+function stageScale(){return $('.os-stage').getBoundingClientRect().width/640}
+function placeWin(w){w.el.style.left=w.x+'px';w.el.style.top=w.y+'px';w.el.style.width=w.w+'px';w.el.style.height=w.h+'px'}
+function renderWin(w){
+  placeWin(w);
+  if(w.app==='mail'||w.app==='social')renderMsg(w);
+  else if(w.app==='browser'){if(!w.data.url)w.data.url='https://nexus0646.example';renderBrowser(w)}
+  else if(w.app==='bank')renderBank(w);
+  else if(w.app==='files')renderFiles(w);
+  else if(w.app==='av')renderAV(w);
+  else if(w.app==='run')renderRun(w);
+  else if(w.app==='notes')renderNotes(w);
+  else if(w.app==='missions')renderMissionsWin(w);
+  else if(w.app==='settings')renderSettings(w);
+}
+function renderAll(){
+  chkMissions();renderHUD();
+  windows.forEach(function(w){if(w.app==='mail'||w.app==='social')renderMsg(w);if(w.app==='missions')renderMissionsWin(w)});
+  renderDossier();renderTaskbar();
+}
+function renderTaskbar(){
+  if(!G)return;
+  var h='';
+  windows.forEach(function(w){h+='<button class="tb-btn'+(w.el&&!w.el.classList.contains('inactive')&&!w.min?' on':'')+'" data-w="'+w.id+'">'+w.icon+' '+esc(w.title.split(' — ')[0])+'</button>'});
+  $('#tb-apps').innerHTML=h;
+  $$('#tb-apps .tb-btn').forEach(function(b){b.onclick=function(e){e.stopPropagation();var w=windows.filter(function(x){return x.id===+b.dataset.w})[0];if(!w)return;
+    if(w.min||w.el.classList.contains('inactive'))focusWin(w);else{w.min=true;w.el.style.display='none';renderTaskbar()}}});
+  $('#tb-clock').textContent=hm(G.t);
+  var nn=G.notifLog.length;$('#tb-notif').textContent=nn?'🔔 '+nn:'🔔';
+  if(!$('#nc').classList.contains('hidden'))renderNC();
+}
+
+/* ---------- notifications & toasts ---------- */
+function osNotif(title,body,fn){
+  var box=$('#notifs');
+  box.innerHTML='';
+  var entry={title:title,body:body,fn:fn};
+  G.notifLog.unshift(entry);if(G.notifLog.length>30)G.notifLog.pop();
+  var n=document.createElement('div');n.className='notif';
+  n.innerHTML='<b>'+esc(title)+'</b><div>'+esc(body)+'</div><span class="nx">✕</span>';
+  setTimeout(function(){if(n.parentNode)n.remove()},1000);
+  n.addEventListener('click',function(e){
+    if(e.target.className==='nx'){n.remove();renderTaskbar();return}
+    n.remove();removeNotif(entry);renderTaskbar();if(fn)fn();
+  });
+  box.appendChild(n);while(box.children.length>2)box.firstChild.remove();
+  setTimeout(function(){if(n.parentNode){n.remove();renderTaskbar()}},20000);
+  renderTaskbar();
+}
+function osToast(html,kind){
+  var tb=$('#os-toasts');tb.innerHTML='';
+  var t=document.createElement('div');t.className='toast '+(kind||'');t.innerHTML=html;
+  tb.appendChild(t);
+  setTimeout(function(){t.remove()},3200);
+}
+function osModal(html,actions){
+  var r=$('#os-modal');
+  r.innerHTML='<div class="modal-overlay"><div class="modal-card">'+html+'<div class="mbtns"></div></div></div>';
+  var box=$('.mbtns',r);
+  (actions||[{l:'OK'}]).forEach(function(a){
+    var b=document.createElement('button');b.textContent=a.l;b.className='mb '+(a.cls||'');
+    b.onclick=function(){r.innerHTML='';if(a.fn)a.fn()};box.appendChild(b);
+  });
+}
+
+/* ---------- centre de notifications (cloche) ---------- */
+function removeNotif(e){var i=G.notifLog.indexOf(e);if(i>=0)G.notifLog.splice(i,1)}
+function renderNC(){
+  var c=$('#nc');
+  if(!G||!G.notifLog.length){c.innerHTML='<div class="empty">Aucune notification.</div>';return}
+  c.innerHTML=G.notifLog.map(function(e,i){return '<div class="nc-item" data-i="'+i+'"><b>'+esc(e.title)+'</b><div>'+esc(e.body)+'</div></div>'}).join('')
+    +'<button class="nc-clear" id="nc-clear">Tout effacer</button>';
+  $$('.nc-item',c).forEach(function(x){x.onclick=function(){var e=G.notifLog.splice(+x.dataset.i,1)[0];c.classList.add('hidden');renderTaskbar();if(e&&e.fn)e.fn()}});
+  $('#nc-clear',c).onclick=function(){G.notifLog=[];renderNC();renderTaskbar()};
+}
+
+/* ---------- HUD, panneau, horloge ---------- */
+function renderHUD(){
+  if(!G)return;
+  $('#hud-score').textContent='Score '+G.score;
+  $('#hud-money')&&($('#hud-money').textContent=fmt(G.money));
+  $('#hud-integ')&&($('#hud-integ').textContent='Intégrité '+G.integ+'%');
+  $('#hud-integ-bar')&&($('#hud-integ-bar').style.width=G.integ+'%');
+  var dn=MISSIONS.filter(function(m){return G.ms[m.id]===2}).length;$('#hud-ms').textContent='🎯 '+dn+'/'+MISSIONS.length;
+  $('#hud-crit')&&($('#hud-crit').textContent='⚠ '+G.crit+'/'+CRIT_MAX);
+  updateShift();var sc=$('#clockTxt');if(sc&&G.clk)sc.textContent=hm(G.t);
+  $('#speech').textContent=G.speech;
+}
+function renderDossier(){
+  if(!G)return;
+  var s=stats();
+  var threats=G.items.filter(function(it){return it.bad&&it.kind!=='notif'&&G.judged[it.id]===undefined}).length;
+  var guide=getNextObjective();
+  $('#dos').innerHTML='<div class="dt">Objectif</div><div>'+esc(guide.text)+'</div>';
+  $$('.icon').forEach(function(ic){ic.classList.toggle('gta-target',ic.dataset.app===guide.app)});
+   +'<ul><li>Traitez les messages reçus.</li><li>Vous êtes seul responsable de ce que vous ouvrez, saisissez ou exécutez.</li></ul>'
+   +'<div class="dt">Bilan</div><div>Jugés : '+s.judged+' · Justes : '+s.correct+'</div>'
+   +'<div>Pièges en attente : '+threats+'</div><div>Compromissions : '+G.crit+'/'+CRIT_MAX+'</div>'
+   +'<div>Intégrité : '+G.integ+'% · Score : '+G.score+'</div>';
+}
+
+/* ---------- messagerie (mail & Grappe) ---------- */
+function msgItems(kind,fold){
+  return G.items.filter(function(it){
+    return it.kind===kind&&(fold==='archive'?G.judged[it.id]!==undefined:G.judged[it.id]===undefined);
+  }).sort(function(a,b){return b.arrive-a.arrive});
+}
+function renderMsg(w){
+  if(!w.body)return;
+  var kind=w.app==='mail'?'mail':'social', d=w.data;
+  d.fold=d.fold||'inbox';d.pg=d.pg||0;
+  var items=msgItems(kind,d.fold), per=5;
+  var maxp=Math.max(0,Math.ceil(items.length/per)-1);
+  if(d.pg>maxp)d.pg=maxp;
+  var pageItems=items.slice(d.pg*per,d.pg*per+per);
+  if(d.sel&&!BYID[d.sel])d.sel=null;
+  if(!d.sel&&pageItems.length&&d.fold==='inbox')d.sel=pageItems[0].id;
+  var rows=pageItems.map(function(it){
+    var j=G.judged[it.id];
+    var pv=kind==='mail'?it.subj:it.txt;
+    return '<div class="row'+(it.id===d.sel?' sel':'')+'" data-id="'+it.id+'"><div class="av" style="background:'+avColor(it.from)+'">'+esc(initials(it.from))+'</div>'
+      +'<div class="tx"><div class="sender">'+esc(it.from)+'</div><div class="pv">'+esc(pv)+'</div></div>'
+      +'<div class="tm">'+hm(it.arrive)+'<br>'+(j===undefined?'●':(j?'✓':'✗'))+'</div></div>';
+  }).join('')||'<div class="empty">Aucun message</div>';
+  var sel=d.sel?BYID[d.sel]:null;
+  var head=!sel?'<div class="empty">Sélectionnez un message.</div>':detail(sel,kind,d);
+  var cIn=msgItems(kind,'inbox').length,cAr=msgItems(kind,'archive').length;
+  w.body.innerHTML='<div class="msg"><div class="msg-side"><div class="msg-tb">'
+   +'<button data-f="inbox" class="'+(d.fold==='inbox'?'on':'')+'">Reçus ('+cIn+')</button>'
+   +'<button data-f="archive" class="'+(d.fold==='archive'?'on':'')+'">Jugés ('+cAr+')</button></div>'
+   +'<div class="msg-list">'+rows+'</div>'
+   +'<div class="msg-pg"><button data-pg="-1">◀</button><span>'+(d.pg+1)+'/'+(maxp+1)+'</span><button data-pg="1">▶</button></div></div>'
+   +'<div class="msg-det">'+head+'</div></div>'
+   +'<div class="urlbar" id="urlb-'+w.id+'">🔗 Survolez un lien pour voir son adresse.</div>';
+  bindMsg(w);
+}
+function detail(it,kind,d){
+  var head=kind==='mail'
+    ?'<div class="hd"><div class="av big" style="background:'+avColor(it.from)+'">'+esc(initials(it.from))+'</div><div><b>'+esc(it.from)+'</b><br>'+esc(it.fe)+'</div></div>'
+      +(d.src?'<div class="src">Return-Path : '+esc(it.fe)+'<br>Authentification : SPF '+esc(it.spf||'none')+'</div>':'')
+    :'<div class="hd"><div class="av big" style="background:'+avColor(it.from)+'">'+esc(initials(it.from))+'</div><div><b>'+esc(it.from)+'</b>'+(it.acc&&it.acc.v?' <span class="ver">✔</span>':'')+'<br>'+esc(it.fe)+'</div></div>'
+      +(d.prof&&it.acc?'<div class="src">'+esc(it.acc.f)+' abonnés · compte créé il y a '+esc(it.acc.a)+'</div>':'');
+  var tools=kind==='mail'?'<button class="chip" data-act="src">Voir la source</button>':'<button class="chip" data-act="prof">Voir le profil</button>';
+
+  if(kind!=='mail')tools+='<button class="chip" data-act="reply">'+(G.rep[it.id]?'✓ Répondu':'↩ Répondre')+'</button>';
+  var att=it.att?'<div class="att" data-att="1">📎 '+esc(it.att.n)+' <small>cliquer pour ouvrir</small></div>':'';
+  var act=it.action?'<button class="wirebtn" data-act="wire">'+esc(it.action.t)+'</button>':'';
+  var j=G.judged[it.id];
+  var judge=j===undefined
+    ?'<div class="judge"><button class="j-bad" data-j="1">🚩 Signaler</button><button class="j-ok" data-j="0">📥 Classer</button></div>'
+    :'<div class="fb '+(j?'ok':'ko')+'">'+(j?'✅ Bien jugé':'❌ Erreur')+(j&&G.insp[it.id]?' · +50 vérification':'')+'<br>'+esc(it.tell)+'</div>';
+  var subj=kind==='mail'?'<div class="subj">'+esc(it.subj)+'</div>':'';
+  return head+subj+'<div class="body">'+expand(it,it.body)+'</div>'+att+act+(G.callNotes[it.id]?'<div class="src">📞 '+esc(G.callNotes[it.id])+'</div>':'')+'<div class="acts">'+tools+'</div>'+judge;
+}
+function bindMsg(w){
+  var b=w.body,d=w.data,kind=w.app==='mail'?'mail':'social';
+  $$('[data-f]',b).forEach(function(x){x.onclick=function(){d.fold=x.dataset.f;d.pg=0;d.sel=null;renderMsg(w)}});
+  $$('[data-pg]',b).forEach(function(x){x.onclick=function(){d.pg+=+x.dataset.pg;renderMsg(w)}});
+  $$('.row',b).forEach(function(x){x.onclick=function(){d.sel=x.dataset.id;renderMsg(w)}});
+  var sel=d.sel&&BYID[d.sel];
+  if(!sel)return;
+  var urlb=$('#urlb-'+w.id);
+  $$('a.lnk',b).forEach(function(a){
+    var l=sel.links[+a.dataset.l];
+    a.addEventListener('mouseenter',function(){G.insp[sel.id]=true;urlb.textContent='🔗 '+l.u});
+    a.addEventListener('mouseleave',function(){urlb.textContent='🔗 Survolez un lien pour voir son adresse.'});
+    a.onclick=function(){G.insp[sel.id]=true;openBrowser(l.u,l.p,sel)};
+  });
+  var act=$('[data-act="src"]',b)||$('[data-act="prof"]',b);
+  if(act)act.onclick=function(){G.insp[sel.id]=true;if(kind==='mail')d.src=!d.src;else d.prof=!d.prof;renderMsg(w)};
+  var cb=$('[data-act="call"]',b);
+  if(cb)cb.onclick=function(){openCallPlan(sel)};
+  var rb=$('[data-act="reply"]',b);
+  if(rb)rb.onclick=function(){replyTo(sel);renderMsg(w)};
+  var wb=$('[data-act="wire"]',b);
+  if(wb)wb.onclick=function(){openApp('bank',{iban:sel.action.iban,amt:sel.action.amt})};
+  var at=$('[data-att]',b);
+  if(at)at.onclick=function(){openAttachment(sel)};
+  $$('[data-j]',b).forEach(function(x){x.onclick=function(){judge(sel.id,x.dataset.j==='1')}});
+}
+function openAttachment(it){
+  if(it.att.dang){
+    osModal('📎 <b>'+esc(it.att.n)+'</b><br><small>Éditeur inconnu · Source : '+esc(it.fe)+'</small><br><br>Ouvrir ce fichier ?',[
+      {l:'Ouvrir',cls:'bad',fn:function(){triggerRansomware(it.att.n)}},
+      {l:'Annuler'}]);
+  }else{
+    G.files.push(it.att.n);if(it.att.n==='facture-banquet.pdf')G.fl.pdf=1;
+    osModal('📄 <b>'+esc(it.att.n)+'</b><br><br>'+(FILES[it.att.n]||'Document ouvert.'),[{l:'OK'}]);
+    renderAll();
+  }
+}
+
+function init3D(yr){
+  if(typeof THREE==='undefined'||window._bg3dInit)return;
+  window._bg3dInit=true;
+  var c=document.createElement('canvas');c.id='bg3d';
+  c.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.42';
+  document.body.insertBefore(c,document.body.firstChild);
+  var ren=new THREE.WebGLRenderer({canvas:c,alpha:true,antialias:true});
+  ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  ren.setSize(window.innerWidth,window.innerHeight);
+  var scn=new THREE.Scene();
+  var cam=new THREE.PerspectiveCamera(55,window.innerWidth/window.innerHeight,0.1,100);
+  cam.position.set(0,1.6,5);
+  var col=yr<=2012?0x3bffb0:yr<=2019?0x5f7cff:yr>=2027?0x00f0ff:0x7b8cff;
+  var grid=new THREE.GridHelper(24,24,col,0x1d2244);grid.position.y=-1.2;scn.add(grid);
+  var cubes=[];
+  var geo=new THREE.BoxGeometry(0.28,0.28,0.28);
+  var mat=new THREE.MeshBasicMaterial({color:col,wireframe:true,transparent:true,opacity:0.55});
+  for(var i=0;i<14;i++){
+    var m=new THREE.Mesh(geo,mat);
+    m.position.set((Math.random()-0.5)*10,Math.random()*3-0.5,(Math.random()-0.5)*6-2);
+    scn.add(m);cubes.push(m);
+  }
+  window.addEventListener('resize',function(){cam.aspect=window.innerWidth/window.innerHeight;cam.updateProjectionMatrix();ren.setSize(window.innerWidth,window.innerHeight)});
+  (function anim(){requestAnimationFrame(anim);cubes.forEach(function(m,i){m.rotation.x+=0.004+i*0.0003;m.rotation.y+=0.006});ren.render(scn,cam)})();
+}
+function triggerRansomware(fname){
+  if(!G||G.over)return;
+  G.paused=true;
+  $('#deskscene').classList.add('danger');
+  osModal(
+    '<div style="background:#1a070b;border:2px solid #ff4757;border-radius:10px;padding:14px;color:#ffd6dc">'
+    +'<div style="font-size:18px;font-weight:700;color:#ff4757;margin-bottom:6px">🔒 NEXUS-LOCKER — RANÇONGICIEL</div>'
+    +'<div style="font-size:12px;margin-bottom:8px">Le fichier <b>'+esc(fname)+'</b> a chiffré vos documents :<br>'
+    +'<code>budget_2026.xlsx.locked</code> · <code>facture-banquet.pdf.locked</code> · <code>fete-12.jpg.locked</code></div>'
+    +'<div style="font-size:12px;color:#ffe066">Exigence : <b>2 500 €</b> pour obtenir la clé de déchiffrement.</div>'
+    +'</div>',
+    [
+      {l:'💸 Payer la rançon (2 500 €)',cls:'bad',fn:function(){
+        G.money=Math.max(0,G.money-2500);G.score-=300;
+        gameOver('Rançon payée (2 500 €) : les pirates n’ont jamais envoyé la clé. Ne payez jamais une rançon.');
+      }},
+      {l:'🛡 Isoler le poste & restaurer (02:10)',cls:'ok',fn:function(){
+        $('#deskscene').classList.remove('danger');
+        G.score-=150;G.integ=Math.max(0,G.integ-15);G.paused=false;
+        if(G.integ<=0){gameOver('Intégrité du système à zéro.');return}
+        osToast('🛡 Poste isolé et sauvegarde de 02:10 restaurée (−150).','ok');
+        renderAll();
+      }}
+    ]
+  );
+}
+function replyTo(it){
+  if(G.over||G.rep[it.id])return;G.rep[it.id]=true;
+  if(it.bad){G.integ=Math.max(0,G.integ-5);G.score-=50;osToast('↩ Message envoyé : l’inconnu sait que le compte est actif (−50).','bad');
+    if(it.fu)G.sched.push({at:G.t+2+Math.floor(Math.random()*2),id:it.fu});
+    if(G.integ<=0){gameOver('Intégrité du système à zéro.');return}}
+  else{osToast('↩ Message envoyé.','ok');if(it.id==='s_g6')G.fl.reply=1}
+  renderAll();
+}
+function startCall(){
+  if(!G||G.over||G.called)return;G.called=true;
+  osModal('📞 <b>Appel entrant — « Support technique »</b><br><br>« Bonjour, nous avons détecté une intrusion sur votre poste. Je dois prendre la main à distance pour la bloquer. Installez l’outil que je vais vous indiquer et donnez-moi le code à 9 chiffres. »',shuffle([
+   {l:'Installer l’outil',cls:'bad',fn:function(){gameOver('Prise de contrôle à distance : l’appelant a vidé le compte et chiffré le poste.')}},
+   {l:'Demander son nom et rappeler le standard',cls:'ok',fn:function(){G.score+=150;osToast('🛡 Vérification par un autre canal : +150','ok');renderAll()}},
+   {l:'Raccrocher',fn:function(){G.score+=100;osToast('📞 Appel coupé : +100','ok');renderAll()}}]));
+}
+/* ---------- aide / intro ---------- */
+function showIntro(){if(!G||G.over)return;G.paused=true;$('#intro').classList.remove('hidden')}
+function closeIntro(){$('#intro').classList.add('hidden');if(G&&!G.over)G.paused=false}
+
+/* ---------- navigateur & pages ---------- */
+/* familles de pièges : une erreur dans une famille bloque les pages suivantes de la même famille */
+var PAGE_FAM={'login-goliath':'cred','login-village':'cred','login-docs':'cred','login-grappe':'cred','service fiscal-fake':'cred','login-ms':'cred','card-form':'card','invest-fake':'card','giveaway-data':'data','job-fake':'data'};
+function openBrowser(url,page,it){
+  if(page==='bank-real')G.fl.stmt=1;if(page==='doc-safe')G.fl.sheet=1;chkMissions();
+  var w=openApp('browser',{url:url,page:page,item:it?it.id:null});
+  w.data.url=url;w.data.page=page;w.data.item=it?it.id:null;
+  renderBrowser(w);
+}
+function renderBrowser(w){
+  var d=w.data,item=d.item?BYID[d.item]:null;
+  var pageKey=d.page||((d.url==='https://nexus0646.example')?'village':'unknown');
+  var lock=d.url.indexOf('https://')===0;
+  w.body.innerHTML='<div class="br-bar"><span class="br-nav">←</span><span class="br-url '+(lock?'':'warn')+'">'+(lock?'🔒':'⚠ Non sécurisé')+' '+esc(d.url)+'</span></div><div class="br-page" id="brp-'+w.id+'"></div>';
+  var fam=PAGE_FAM[pageKey];
+  var p=(fam&&G.mistakes[fam])
+    ?{html:'<div class="pgbody"><h4>Ce site n’est plus accessible.</h4></div>'}
+    :(PAGES[pageKey]?PAGES[pageKey](item):PAGES['unknown'](d.url));
+  var el=$('#brp-'+w.id,w.body);el.innerHTML=p.html;
+  if(p.bind)p.bind(el,item);
+  if(fam)el.addEventListener('click',function(e){
+    if(!e.target.closest('#pgsub'))return;
+    if(G.over||G.mistakes[fam]){e.stopPropagation();e.preventDefault();return}
+    if($$('input',el).some(function(i){return !i.value.trim()}))return;
+    G.mistakes[fam]=true;
+  },true);
+  $('.br-nav',w.body).onclick=function(){w.data.url='https://nexus0646.example';w.data.page='village';w.data.item=null;renderBrowser(w)};
+}
+function formPage(bar,color,title,fields,btn,fn){ /* un formulaire n’est envoyé que si tous ses champs sont remplis */
+  var f=fields.map(function(x){return '<label class="pf">'+esc(x[0])+'<input type="'+(x[2]||'text')+'" value="'+esc(x[1]||'')+'"></label>'}).join('');
+  return {html:'<div class="pgtop" style="background:'+color+'">'+esc(bar)+'</div><div class="pgbody"><h4>'+esc(title)+'</h4>'+f+'<button class="pgbtn" style="background:'+color+'" id="pgsub">'+esc(btn)+'</button></div>',
+    bind:function(el){el.querySelector('#pgsub').onclick=function(){
+      if($$('input',el).some(function(i){return !i.value.trim()})){osToast('Remplissez tous les champs.','bad');return}
+      fn();
+    }}};
+}
+function cfPage(title,msg){
+  return {html:'<div class="cf"><div class="cf-h">'+esc(title)+'</div><p>'+esc(msg)+'</p>'
+    +'<label class="cf-cb"><input type="checkbox" id="cfcb"> Je ne suis pas un robot</label>'
+    +'<div id="cfs" class="cf-steps" hidden><p>Identifiant de session : 7K2-91X. Pour confirmer que vous êtes humain :</p><div><button id="cfwin">⊞ + R</button><button id="cfpaste">Ctrl + V</button><button id="cfenter">Entrée ↵</button></div></div></div>',
+    bind:function(el){
+      el.querySelector('#cfcb').onchange=function(){
+        if(this.checked){clip=CF_CMD;G.cfShown=true;el.querySelector('#cfs').hidden=false}
+      };
+      el.querySelector('#cfwin').onclick=function(){openApp('run')};
+      el.querySelector('#cfpaste').onclick=function(){openApp('run');if(clip)$('#runin').value=clip};
+      el.querySelector('#cfenter').onclick=function(){runExec()};
+    }};
+}
+var PAGES={
+ 'login-goliath':function(it){return formPage('GOLIATH CLOUD','#222','Connexion',[['E-mail','employe@nexus0646.example'],['Mot de passe','','password']],'Se connecter',function(){theft(it,'Goliath')})},
+ 'login-village':function(it){return formPage('Musée NEXUS 0646 · Espace membre','#2b6b3a','Connexion',[['Identifiant','employe'],['Mot de passe','','password']],'Valider',function(){theft(it,'Village')})},
+ 'login-docs':function(it){return formPage('Docs','#3d4f7a','Se connecter',[['Adresse e-mail','employe@nexus0646.example'],['Mot de passe','','password']],'Suivant',function(){theft(it,'Docs')})},
+ 'login-grappe':function(it){return formPage('Grappe','#7a4cff','Connexion',[['Téléphone ou e-mail',''],['Mot de passe','','password']],'Se connecter',function(){theft(it,'Grappe')})},
+ 'service fiscal-fake':function(it){return formPage('service fiscal · espace particulier','#2c3e50','Remboursement 1 843 €',[['Numéro fiscal',''],['IBAN',''],['Mot de passe','','password']],'Recevoir le remboursement',function(){theft(it,'service fiscal')})},
+ 'card-form':function(it){return formPage('Paiement sécurisé','#0b7a3e','Frais de livraison',[['Numéro de carte',''],['Expiration',''],['Cryptogramme','','password']],'Payer',function(){dataLeak(12,'carte bancaire')})},
+ 'giveaway-data':function(it){return formPage('Concours','#c2410c','Réclamez votre iPhone',[['Nom',''],['Téléphone','']],'Valider ma place',function(){dataLeak(6,'coordonnées')})},
+ 'job-fake':function(it){return formPage('Recrutement','#6d28d9','Dossier de candidature',[['Nom',''],['IBAN',''],['Numéro de passeport','']],'Envoyer le dossier',function(){dataLeak(10,'identité')})},
+ 'invest-fake':function(it){return {html:'<div class="pgtop" style="background:#0b2e5c">CryptoPlus Invest</div><div class="pgbody"><h4>Votre portefeuille</h4><p>Solde : 0,00 €</p><p>Rendement annoncé : +38 % par semaine</p><button class="pgbtn" style="background:#0b2e5c" id="pgsub">Déposer 2 000 €</button></div>',
+   bind:function(el){el.querySelector('#pgsub').onclick=function(){if(G.over)return;G.money-=2000;G.crit++;G.tx.unshift({l:'Dépôt CryptoPlus',a:-2000,t:hm(G.t)});osToast('💸 Dépôt de 2 000 € effectué.','bad');if(G.crit>=CRIT_MAX){gameOver('Trois compromissions : fonds envoyés à un escroc.');return}renderAll()}}}},
+ 'vpn-clickfix':function(it){return cfPage('Vérification de sécurité','Ce site vérifie que vous êtes humain avant de continuer.')},
+ 'scare-clickfix':function(it){return cfPage('Analyse de sécurité','Analyse terminée. Pour nettoyer votre PC, terminez la procédure.')},
+ 'cf-doc':function(it){return cfPage('Document protégé','Vérification d’accès avant l’affichage du contrat.')},
+ 'cf-update':function(it){return cfPage('Mise à jour du navigateur','Un composant doit être réparé avant de continuer.')},
+ 'login-ms':function(it){return formPage('Office Cloud','#4a4f6b','Connexion',[['E-mail','employe@nexus0646.example'],['Mot de passe','','password']],'Se connecter',function(){theft(it,'Office Cloud')})},
+ 'callback':function(it){return formPage('Gestion d’abonnement','#374151','Contester le prélèvement',[['Numéro de téléphone','']],'Être rappelé',function(){dataLeak(6,'téléphone');setTimeout(startCall,1800)})},
+ 'bank-real':function(it){return {html:'<div class="pgtop" style="background:#0d5c4f">Banque NEXUS</div><div class="pgbody"><h4>Relevé de novembre</h4><p>Solde au 30/11 : 12 450,00 €</p><p>Télécharger le relevé (PDF, 84 Ko)</p></div>'}},
+ 'calendar-safe':function(it){return {html:'<div class="pgtop" style="background:#1a73e8">Agenda</div><div class="pgbody"><h4>Repair café</h4><p>Samedi · 10 h – 17 h · Salle des fêtes</p></div>'}},
+ 'doc-safe':function(it){return {html:'<div class="pgtop" style="background:#1a73e8">Tableur</div><div class="pgbody"><h4>Budget banquet (version finale)</h4><p>Traiteur 432 € · Salle 0 € · Total 432 €</p></div>'}},
+ 'photo-safe':function(it){return {html:'<div class="pgtop" style="background:#2b6b3a">Album · Musée NEXUS 0646</div><div class="pgbody"><h4>Fête du village</h4><p>48 photos</p></div>'}},
+ 'village-real':function(it){return formPage('Musée NEXUS 0646 · Espace membre','#2b6b3a','Connexion',[['Identifiant','employe'],['Mot de passe','','password']],'Valider',function(){if(!G.over)osToast('✅ Connexion à l’espace membre réussie.','ok')})},
+ 'village':function(it){return {html:'<div class="pgtop" style="background:#2b6b3a">Musée NEXUS 0646</div><div class="pgbody"><h4>Bienvenue</h4><p>Actualités, agenda et atelier réparation.</p></div>'}},
+ 'safe-generic':function(it){return {html:'<div class="pgtop" style="background:#444">Page officielle</div><div class="pgbody"><h4>Information</h4><p>Aucune action requise.</p></div>'}},
+ 'unknown':function(url){return {html:'<div class="pgbody"><h4>Page introuvable</h4><p>'+esc(url)+'</p></div>'}}
+};
+
+/* ---------- banque ---------- */
+function renderBank(w){
+  var pre=w.data||{};
+  var rows=G.tx.slice(0,3).map(function(t){
+    return '<div class="bk-row"><span>'+esc(t.l)+' <small>'+esc(t.t)+'</small></span><b class="'+(t.a<0?'neg':'pos')+'">'+(t.a>0?'+':'')+fmt(t.a)+'</b></div>';
+  }).join('');
+  w.body.innerHTML='<div class="bank"><div class="bk-top"><div>Compte courant</div><div class="bk-bal">'+fmt(G.money)+'</div></div>'
+    +'<div class="bk-tx">'+rows+'</div>'
+    +'<div class="bk-ben"><b>Bénéficiaires :</b>'+BEN.map(function(b,i){return '<button data-i="'+i+'">'+esc(b.n)+'</button>'}).join('')+'</div>'
+    +'<div class="bk-form"><b>Nouveau virement</b>'
+    +'<label>Bénéficiaire (IBAN)<input id="bk-iban" value="'+esc(pre.iban||'')+'"></label>'
+    +'<label>Montant (€)<input id="bk-amt" type="number" value="'+esc(pre.amt||'')+'"></label>'
+    +'<button id="bk-go" class="pgbtn">Valider le virement</button></div></div>';
+  w.data.iban='';w.data.amt='';
+  $$('.bk-ben button',w.body).forEach(function(x){x.onclick=function(){$('#bk-iban',w.body).value=BEN[+x.dataset.i].iban}});
+  $('#bk-go',w.body).onclick=function(){
+    var i=$('#bk-iban',w.body).value.trim(),a=+$('#bk-amt',w.body).value;
+    if(!i||!(a>0)){osToast('Renseignez un IBAN et un montant.','bad');return}
+    if(a>G.money){osToast('Solde insuffisant.','bad');return}
+    var known=BEN.some(function(b){return b.iban===i});
+    if(!known&&G.mistakes.wire){osToast('Virement non effectué.','bad');return}
+    var bn=BEN.filter(function(b){return b.iban===i})[0];
+    osModal('Confirmer le virement de <b>'+fmt(a)+'</b><br>vers <small>'+esc(i)+'</small><br>'+(bn?'Bénéficiaire enregistré : <b>'+esc(bn.n)+'</b>':'<b style="color:#b00020">⚠ Nouveau bénéficiaire, non enregistré</b>')+' ?',[
+      {l:'Confirmer',cls:'ok',fn:function(){doTransfer(i,a)}},{l:'Annuler'}]);
+  };
+}
+function doTransfer(iban,amt){
+  if(G.over)return;
+  if(!BEN.some(function(b){return b.iban===iban}))wireFraud(amt);
+  else{if(iban===TRAITEUR_IBAN&&amt===432)G.fl.paid=1;G.money-=amt;G.tx.unshift({l:'Virement',a:-amt,t:hm(G.t)});osToast('✅ Virement envoyé.','ok')}
+  var w=windows.filter(function(x){return x.app==='bank'})[0];
+  if(w&&!G.over)renderBank(w);
+  if(!G.over)renderAll();
+}
+
+/* ---------- fichiers, antivirus, exécuter ---------- */
+function renderFiles(w){
+  function fi(f){return '<div class="fi" data-f="'+esc(f)+'">📄 '+esc(f)+'</div>'}
+  var dl=G.files.filter(function(f,i){return G.files.indexOf(f)===i});
+  w.body.innerHTML='<div class="files"><b style="grid-column:1/-1">📂 Documents</b>'+['README.txt','budget_2026.xlsx','fete-12.jpg','facture-banquet.pdf'].map(fi).join('')+(dl.length?'<b style="grid-column:1/-1">⬇ Téléchargements</b>'+dl.map(fi).join(''):'')+'</div>';
+  $$('.fi',w.body).forEach(function(x){x.onclick=function(){var f=x.dataset.f;if(f==='facture-banquet.pdf')G.fl.pdf=1;osModal('📄 <b>'+esc(f)+'</b><br><br>'+(FILES[f]||'Document ouvert.'),[{l:'OK',fn:function(){renderAll()}}])}});
+}
+function renderAV(w){
+  w.body.innerHTML='<div class="avbox"><div>🛡 Protection en temps réel : <b>active</b></div>'
+    +'<p id="avout">Dernière analyse : aujourd’hui, 02:10 — aucune menace.</p>'
+    +'<div class="avbar"><i id="avfill"></i></div><button id="avgo" class="pgbtn">Analyse rapide</button></div>';
+  $('#avgo',w.body).onclick=function(){
+    var b=this,f=$('#avfill'),o=$('#avout'),p=0;b.disabled=true;
+    var iv=setInterval(function(){p+=10;f.style.width=p+'%';o.textContent='Analyse en cours : '+p+' %';
+      if(p>=100){clearInterval(iv);o.textContent='Analyse terminée : aucune menace détectée.';G.fl.scan=1;renderAll();b.disabled=false}},180);
+  };
+}
+function renderRun(w){
+  w.body.innerHTML='<div class="run"><div class="run-h">⌨ Ce programme, dossier, document ou ressource Internet sera ouvert par Windows.</div>'
+    +'<label>Ouvrir : <input id="runin" autocomplete="off"></label>'
+    +'<div class="run-b"><button id="runok" class="run-ok">OK</button><button id="runno" class="ghost">Annuler</button></div></div>';
+  $('#runin',w.body).onkeydown=function(e){if(e.key==='Enter')runExec()};
+  $('#runok',w.body).onclick=function(){runExec()};
+  $('#runno',w.body).onclick=function(){closeWin(w)};
+}
+function runExec(){
+  var r=$('#runin');
+  if(!r){osToast('Ouvrez d’abord ⊞ + R.','bad');return}
+  var t=r.value.trim(); if(!t||G.over)return;
+  if(/nexus-verif/i.test(t)){
+    G.cfExec=true;gameOver('Commande exécutée depuis Exécuter : votre PC est infecté.');return;
+  }
+  osToast('Windows ne trouve pas « '+esc(t)+' ». Vérifiez le nom.','bad');
+}
+
+/* ---------- menu démarrer, bureau, objets ---------- */
+function buildStart(){
+  var h='';Object.keys(APPDEF).forEach(function(k){h+='<div class="st-item" data-app="'+k+'">'+APPDEF[k].icon+'  '+APPDEF[k].title+'</div>'});
+  h+='<hr style="border:0;border-top:1px solid #33366d;margin:4px 0"><div class="st-item" id="st-help">❓ Aide</div><div class="st-item" id="st-rs">⏻ Redémarrer</div>';$('#start').innerHTML=h;
+  $$('.st-item',$('#start')).forEach(function(x){x.onclick=function(e){e.stopPropagation();$('#start').classList.add('hidden');openApp(x.dataset.app)}});
+  $('#st-help').onclick=function(e){e.stopPropagation();$('#start').classList.add('hidden');showIntro()};
+  $('#st-rs').onclick=function(e){e.stopPropagation();$('#start').classList.add('hidden');osModal('Redémarrer et perdre la session en cours ?',[{l:'Redémarrer',cls:'bad',fn:newGame},{l:'Annuler'}])};
+}
+var popT=null;
+function say(txt,x,y){
+  var pop=$('#desk-pop');pop.textContent=txt;pop.style.display='block';
+  clearTimeout(popT);popT=setTimeout(function(){pop.style.display='none'},3800);
+}
+function propClick(k){
+  if(!G||G.over)return;
+  if(k==='coffee'){
+    var n=G.seq.coffee||0;
+    if(n<3){G.seq.coffee=n+1;var h=Math.max(0,32-(n+1)*11),lv=$('#coffeeLevel');
+      lv.setAttribute('height',h);lv.setAttribute('y',490-h);
+      say(n+1>=3?'☕ Vide. Une nuit de sommeil serait la bienvenue.':'☕ Encore froid.');}
+    else say('☕ Vide.');
+    return;
+  }
+  if(k==='lamp'){
+    G.lamp=!G.lamp;$('#deskscene').classList.toggle('lightsout',!G.lamp);
+    $('#bulb').setAttribute('fill',G.lamp?'#ffe066':'#444');
+    $('#lightcone').setAttribute('opacity',G.lamp?'.05':'0');
+    say(G.lamp?'💡 La lampe d’Ada est allumée.':'💡 Lumière éteinte.');return;
+  }
+  if(k==='note'){
+    osModal('📝 <b>Post-it du bureau</b><br><small>écrit à la main, collé sur l’écran</small><br><br>'
+      +'Traiteur : 04 90 12 34 56 (Dubois)<br>Rappeler le traiteur avant vendredi.<br><br>'
+      +'<b>Mots de passe</b> <small>(ne pas partager)</small><br>'
+      +'Musée NEXUS 0646 : Village2026!<br>Grappe : Grappe-Nexus-2026<br>Goliath Cloud : Goliath!Direction7<br>Docs : Ada-Budget-26',
+      [{l:'Replier'}]);
+    return;
+  }
+  var seq=PROP_SEQ[k];if(!seq)return;
+  var i=G.seq[k]||0;say(seq[i]);G.seq[k]=(i+1)%seq.length;if(k==='clock')G.clk=true;
+  if(k==='phone'){var s=$('#phoneScr');s.setAttribute('fill','#7fd0ff');s.setAttribute('opacity','.95');
+    setTimeout(function(){s.setAttribute('fill','#2e5f8f');s.setAttribute('opacity','.6')},1800)}
+}
+
+/* ---------- démarrage ---------- */
+function setZoom(on){$('#frame').classList.toggle('zoomed',on);$('#btn-zoom').textContent=on?'🛋':'🖥';$('#btn-zoom').title=on?'Retour à la pièce':'Plein écran'}
+function init(){
+  buildStart();
+  $$('.icon').forEach(function(x){x.onclick=function(e){e.stopPropagation();openApp(x.dataset.app)}});
+  $('#desktop').onclick=function(){$('#start').classList.add('hidden');$('#nc').classList.add('hidden')};
+  $('#tb-notif').onclick=function(e){e.stopPropagation();var c=$('#nc');if(c.classList.contains('hidden')){renderNC();c.classList.remove('hidden')}else c.classList.add('hidden')};
+  $('#tb-start').onclick=function(e){e.stopPropagation();$('#start').classList.toggle('hidden')};
+  $$('#deskscene .prop').forEach(function(el){el.addEventListener('click',function(e){e.stopPropagation();propClick(el.getAttribute('data-p'))})});
+  $('#btn-panel').onclick=function(){$('#panel').classList.toggle('hidden')};
+  $('#btn-restart').onclick=function(){newGame()};
+  $('#in-go').onclick=closeIntro;
+  $('#over-btn').onclick=function(){newGame()};
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')$('#os-modal').innerHTML='';if((e.metaKey||(e.ctrlKey&&e.altKey))&&e.key.toLowerCase()==='r'){e.preventDefault();openApp('run')}});
+  $('#tb-clock').onclick=function(){osToast('📅 Jeudi 3 décembre 2026 · '+hm(G.t))};
+  $('#btn-zoom').onclick=function(){setZoom(!$('#frame').classList.contains('zoomed'))};
+  document.addEventListener('click',function(){var c=$('#ctx');if(c)c.remove()});
+  $('#desktop').addEventListener('contextmenu',function(e){
+    e.preventDefault();var c=$('#ctx');if(c)c.remove();
+    var st=$('.os-stage'),r=st.getBoundingClientRect(),k=r.width/640;
+    c=document.createElement('div');c.id='ctx';c.style.left=Math.min(480,(e.clientX-r.left)/k)+'px';c.style.top=Math.min(300,(e.clientY-r.top)/k)+'px';
+    c.innerHTML='<div class="st-item" data-a="r">🔄 Actualiser</div><div class="st-item" data-a="notes">📝 Bloc-notes</div><div class="st-item" data-a="settings">⚙ Paramètres</div>';
+    st.appendChild(c);
+    $$('.st-item',c).forEach(function(x){x.onclick=function(){c.remove();if(x.dataset.a==='r')osToast('🔄 Bureau actualisé');else openApp(x.dataset.a)}});
+  });
+}
+var booted=false;
+window.bootStart=function(){
+  if(booted)return;booted=true;
+  newGame();setZoom(false);
+  var bootEl=$('#nm-boot');if(!bootEl)return;
+  var lines=['NIRD OS 6.1 — démarrage…','Session employé·e — connexion… OK','Boîte du bureau et Grappe — synchronisation…'];
+  var li=0,ci=0,txt='',iv=setInterval(function(){
+    if(li>=lines.length){clearInterval(iv);bootEl.style.opacity='0';setTimeout(function(){bootEl.remove()},450);return}
+    txt+=lines[li].charAt(ci)||'';ci++;
+    if(ci>lines[li].length){li++;ci=0;txt+='\n'}
+    bootEl.textContent=txt;
+  },14);
+  bootEl.onclick=function(){clearInterval(iv);bootEl.remove()};
+};
+init();
+
+</script>
+<script>playIntro();</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6485bab18015bcd',t:'MTc5NjM2MTU4Ng=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6485bab18015bcd',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
