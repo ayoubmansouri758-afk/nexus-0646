@@ -1,0 +1,166 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./animations.css";
+
+@layer base {
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ink-950);
+    color: var(--paper-100);
+    font-family: var(--font-sans);
+    font-size: var(--fs-16);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.05; margin: 0; text-wrap: balance; }
+  p { margin: 0; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  img, video, svg { display: block; max-width: 100%; }
+  ::selection { background: var(--brass-500); color: var(--ink-950); }
+  :focus-visible {
+    outline: 2px solid var(--cyan-400);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  /* the same, when the visitor turns motion off in the help panel */
+  html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  /* etched glass over brass, not generic glassmorphism */
+  .glass-brass {
+    background:
+      linear-gradient(180deg, rgb(201 164 106 / 0.08), rgb(var(--surface-rgb) / 0.72)),
+      radial-gradient(120% 80% at 50% 0%, rgb(95 227 214 / 0.06), transparent 60%);
+    border: 1px solid var(--line);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), var(--shadow-deep);
+    backdrop-filter: blur(18px) saturate(120%);
+    -webkit-backdrop-filter: blur(18px) saturate(120%);
+  }
+
+  /* a 1px brass line with a small diamond at its centre, used instead of plain dividers */
+  .brass-rule {
+    position: relative;
+    height: 9px;
+    border: 0;
+    margin: 0;
+    background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
+  }
+  .brass-rule::after {
+    content: "";
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 7px; height: 7px;
+    background: var(--ink-950);
+    border: 1px solid var(--brass-500);
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .brass-rule--short { width: 88px; }
+  .brass-rule--left { background-position: left center; }
+  .brass-rule--left::after { left: 0; transform: translate(0, -50%) rotate(45deg); }
+
+  .label {
+    font-family: var(--font-sans);
+    font-size: var(--fs-12);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brass-400);
+  }
+
+  /* the brass button: rectangular, bevelled, never a pill */
+  .btn-brass {
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    min-height: 48px; padding: 0 var(--space-5);
+    border: 0; border-radius: var(--radius-sm);
+    background: var(--brass-grad);
+    color: var(--on-brass);
+    font-weight: 700; font-size: var(--fs-16); letter-spacing: 0.01em; text-decoration: none;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -2px 0 rgb(var(--shadow-rgb) / 0.25), 0 10px 30px -12px rgb(201 164 106 / 0.6);
+    cursor: pointer; overflow: hidden;
+    transition: transform var(--dur-fast) var(--ease-museum), box-shadow var(--dur-base) var(--ease-museum);
+  }
+  .btn-brass::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+    transform: translateX(-120%);
+  }
+  .btn-brass:hover::after { animation: brass-sweep 700ms var(--ease-museum) 1; }
+  .btn-brass:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(var(--shadow-rgb) / 0.25); }
+  .btn-brass:focus-visible { outline-color: var(--cyan-400); }
+  .btn-brass svg { width: 18px; height: 18px; }
+
+  .btn-etched {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+    min-height: 44px; padding: 0 var(--space-4);
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: rgb(var(--surface-rgb) / 0.55);
+    color: var(--paper-100); font-weight: 600; font-size: var(--fs-14);
+    cursor: pointer; text-decoration: none;
+    transition: border-color var(--dur-base) var(--ease-museum), background-color var(--dur-base) var(--ease-museum);
+  }
+  .btn-etched:hover { border-color: var(--brass-500); background: rgb(201 164 106 / 0.08); }
+  .btn-etched[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+  .btn-etched svg { width: 18px; height: 18px; }
+
+  /* text link whose underline draws on hover */
+  .link-draw {
+    position: relative; display: inline-flex; align-items: center; gap: var(--space-2);
+    padding: 4px 0; border: 0; background: none; cursor: pointer;
+    color: var(--paper-100); font-weight: 600; text-decoration: none;
+  }
+  .link-draw::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+    background: var(--brass-400); transform: scaleX(0); transform-origin: left center;
+    transition: transform var(--dur-base) var(--ease-museum);
+  }
+  .link-draw:hover::after, .link-draw:focus-visible::after { transform: scaleX(1); }
+
+  .icon-btn {
+    display: inline-grid; place-items: center;
+    width: 40px; height: 40px; padding: 0;
+    border: 1px solid var(--line); border-radius: var(--radius-md);
+    background: rgb(var(--surface-rgb) / 0.5); color: var(--paper-100); cursor: pointer;
+    transition: border-color var(--dur-base) var(--ease-museum), color var(--dur-base) var(--ease-museum);
+  }
+  .icon-btn:hover { border-color: var(--brass-500); color: var(--brass-300); }
+  .icon-btn[aria-pressed="true"] { color: var(--cyan-300); border-color: rgb(95 227 214 / 0.45); }
+  .icon-btn svg { width: 20px; height: 20px; }
+
+  .content-page { min-height: 100dvh; padding: calc(var(--hud-height) + var(--space-8)) clamp(var(--space-4), 6vw, var(--space-9)) var(--space-9); }
+  .content-page section { content-visibility: auto; contain-intrinsic-size: auto 600px; }
+  .measure { max-width: 68ch; }
+}
+
+/* ---------- logo ---------- */
+.logo-svg { display: block; height: 100%; width: auto; overflow: visible; color: inherit; }
+.logo-svg__digit { fill: currentColor; font-family: var(--font-sans); font-weight: 800; letter-spacing: -0.02em; }
+.logo-svg__ring { fill: none; stroke: currentColor; }
+.logo-svg__trace { stroke: var(--logo-accent); }
+.logo-svg__node { fill: var(--ink-950); stroke: var(--logo-accent); stroke-width: 2; }
+.logo-svg__word { fill: currentColor; font-family: var(--font-sans); font-weight: 500; }
+.logo-svg__speed rect { fill: currentColor; opacity: 0.55; }

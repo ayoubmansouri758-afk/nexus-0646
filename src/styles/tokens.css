@@ -1,0 +1,109 @@
+/* NEXUS 0646 — design tokens.
+   "A museum at midnight, lit by instruments from the future."
+   Deep ink, warm brass, holographic cyan, one amber alert colour. */
+:root {
+  --ink-950: #05070f;
+  --ink-900: #080c18;
+  --ink-800: #0d1424;
+  --ink-700: #141d33;
+  --ink-600: #1e2a45;
+  --brass-500: #c9a46a;
+  --brass-400: #ddbd8a;
+  --brass-300: #ecd6b0;
+  --cyan-400: #5fe3d6;
+  --cyan-300: #9af2e9;
+  --amber-400: #ffb347;
+  --red-400: #ff5a5f;
+  --paper-100: #f4efe4;
+  --paper-200: #e6dccb;
+  --muted: #9aa7bd;
+  --line: rgb(201 164 106 / 0.22);
+  /* rgb triplets so translucent surfaces follow the theme: rgb(var(--surface-rgb) / 0.8) */
+  --bg-rgb: 5 7 15;
+  --surface-rgb: 8 12 24;
+  --deep-rgb: 13 20 36;
+  --shadow-rgb: 0 0 0;
+  --on-brass: #05070f;
+  --brass-grad: linear-gradient(180deg, #ecd6b0, #c9a46a 55%, #a9844c);
+  --logo-accent: #c9a46a;
+  color-scheme: dark;
+  --glass: rgb(8 12 24 / 0.62);
+  --shadow-deep: 0 30px 80px rgb(0 0 0 / 0.55);
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-lg: 14px;
+  --font-display: "Fraunces Variable", "Fraunces", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Manrope Variable", "Manrope", "Inter", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", ui-monospace, monospace;
+  --ease-museum: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-base: 320ms;
+  --dur-slow: 700ms;
+  --dur-cinematic: 2400ms;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  --z-hud: 40;
+  --z-overlay: 60;
+  --z-modal: 80;
+  --z-toast: 100;
+
+  --hud-height: 72px;
+  --timeline-width: 104px;
+
+  /* type scale: 12 / 14 / 16 / 18 / 24 / 32 / 48 / 72 / 112 */
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-24: 1.5rem;
+  --fs-32: clamp(1.625rem, 1.2rem + 1.4vw, 2rem);
+  --fs-48: clamp(2.25rem, 1.4rem + 2.8vw, 3rem);
+  --fs-72: clamp(3rem, 1.6rem + 4.6vw, 4.5rem);
+  --fs-112: clamp(3.5rem, 1.2rem + 7.6vw, 7rem);
+}
+
+@media (max-width: 768px) {
+  :root { --hud-height: 60px; }
+}
+
+/* ---------- light theme (default) ----------
+   A museum by day: cool paper walls, ink text, darker brass and teal so text keeps ≥ 4.5:1.
+   The names stay semantic: "ink" is the page, "paper" is the text, whatever the theme. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ink-950: #eef1f6;
+  --ink-900: #ffffff;
+  --ink-800: #e5e9f0;
+  --ink-700: #d6dce7;
+  --ink-600: #c1c9d8;
+  --paper-100: #0d1424;
+  --paper-200: #2b3650;
+  --muted: #56627a;
+  --brass-500: #9a7437;
+  --brass-400: #85622a;
+  --brass-300: #73541f;
+  --cyan-400: #0d877d;
+  --cyan-300: #0a746b;
+  --amber-400: #a85f00;
+  --red-400: #c8323a;
+  --line: rgb(115 84 31 / 0.24);
+  --glass: rgb(255 255 255 / 0.72);
+  --shadow-deep: 0 24px 60px -24px rgb(30 40 60 / 0.28);
+  --bg-rgb: 238 241 246;
+  --surface-rgb: 255 255 255;
+  --deep-rgb: 214 220 231;
+  --shadow-rgb: 40 50 72;
+  --on-brass: #ffffff;
+  --brass-grad: linear-gradient(180deg, #8a652b, #6f4f1d 55%, #5e421a);
+  --logo-accent: #9a7437;
+}

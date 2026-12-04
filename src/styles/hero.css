@@ -1,0 +1,118 @@
+/* ---------- hero: a projection in a dark room ---------- */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+  padding: calc(var(--hud-height) + var(--space-4)) clamp(var(--space-4), 4vw, var(--space-8)) var(--space-8);
+  gap: var(--space-6);
+}
+.hero__stage { position: relative; width: min(100%, 1280px); margin: 0 auto; }
+
+.projection { position: relative; }
+.projection__frame {
+  position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-sm);
+  background: #000;
+  box-shadow: 0 0 0 1px rgb(201 164 106 / 0.45), 0 0 0 8px rgb(var(--surface-rgb) / 0.9), 0 0 0 9px var(--line), 0 50px 120px -40px rgb(0 0 0 / 0.9), 0 0 120px -30px rgb(221 189 138 / 0.25);
+}
+.projection__frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 140px rgb(0 0 0 / 0.75); }
+.projection__video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+.projection__archive {
+  position: absolute; z-index: 1; left: var(--space-4); top: var(--space-4);
+  display: inline-flex; align-items: center; gap: var(--space-3);
+  padding: 6px 10px; border-radius: var(--radius-sm); background: rgb(5 7 15 / 0.6);
+  font-size: var(--fs-12); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #e6dccb;
+  pointer-events: none;
+}
+.projection__rec { width: 8px; height: 8px; border-radius: 50%; background: var(--red-400); animation: rec-blink 2s steps(1) infinite; }
+.projection__tc { font-variant-numeric: tabular-nums; color: var(--brass-300); letter-spacing: 0.04em; }
+.projection__q { padding: 1px 6px; border-radius: 2px; background: rgb(95 227 214 / 0.15); color: var(--cyan-300); }
+.projection__play {
+  /* below the poster's title card, clear of the native controls */
+  position: absolute; z-index: 2; left: 50%; top: 70%; width: 88px; height: 88px; margin: -44px 0 0 -44px;
+  display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgb(221 189 138 / 0.7);
+  background: radial-gradient(circle at 50% 35%, rgb(236 214 176 / 0.35), rgb(5 7 15 / 0.75) 70%);
+  color: var(--paper-100);
+  box-shadow: 0 0 0 10px rgb(201 164 106 / 0.08), 0 20px 50px -10px rgb(0 0 0 / 0.8);
+  transition: transform var(--dur-base) var(--ease-museum), box-shadow var(--dur-base) var(--ease-museum);
+}
+.projection__play svg { width: 34px; height: 34px; margin-left: 5px; fill: currentColor; }
+.projection__play:hover { transform: scale(1.05); box-shadow: 0 0 0 14px rgb(201 164 106 / 0.12), 0 20px 50px -10px rgb(0 0 0 / 0.8); }
+.projection__error { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(5 7 15 / 0.7); padding: var(--space-5); text-align: center; color: #f4efe4; }
+.projection[data-state="playing"] .projection__rec { background: var(--red-400); }
+
+.hero__televora { margin-top: var(--space-4); font-size: var(--fs-14); color: var(--muted); }
+.hero__televora .link-draw { font-weight: 500; color: var(--paper-200); }
+
+/* the title block sits over the bottom gradient, left-aligned */
+.hero__copy { position: relative; width: min(100%, 1280px); margin: 0 auto; display: grid; gap: var(--space-4); justify-items: start; }
+.hero__title { font-size: var(--fs-112); letter-spacing: -0.01em; max-width: 12ch; }
+.hero__rule { display: block; width: min(320px, 60%); height: 1px; background: linear-gradient(90deg, var(--brass-400), transparent); transform-origin: left center; animation: rule-draw 300ms var(--ease-museum) both 200ms; }
+.hero__kicker { font-family: var(--font-display); font-size: var(--fs-24); color: var(--brass-300); }
+.hero__subtitle { font-size: var(--fs-18); color: var(--paper-200); max-width: 48ch; }
+.hero__quote { margin: 0; font-family: var(--font-display); font-size: var(--fs-24); color: var(--paper-100); }
+.hero__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-5); margin-top: var(--space-3); }
+.hero__meta { font-size: var(--fs-14); color: var(--muted); }
+.hero__meta-link { font-weight: 500; color: var(--paper-200); font-size: var(--fs-14); padding: 0; }
+.hero__note { font-size: var(--fs-14); color: var(--amber-400); }
+
+/* dust drifting through the projector light: CSS only, off with reduced motion */
+.hero__dust {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden; opacity: 0.6;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 30%, rgb(236 214 176 / 0.6), transparent),
+    radial-gradient(1px 1px at 28% 70%, rgb(236 214 176 / 0.5), transparent),
+    radial-gradient(1.5px 1.5px at 46% 20%, rgb(236 214 176 / 0.4), transparent),
+    radial-gradient(1px 1px at 64% 56%, rgb(236 214 176 / 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 82% 34%, rgb(236 214 176 / 0.45), transparent),
+    radial-gradient(1px 1px at 90% 80%, rgb(236 214 176 / 0.5), transparent);
+  background-size: 640px 640px;
+  animation: dust-drift 40s linear infinite alternate;
+}
+html.reduce-motion .hero__dust { animation: none; }
+
+/* after the film */
+.gate { display: grid; gap: var(--space-3); max-width: 720px; margin-top: var(--space-2); animation: fade-up var(--dur-slow) var(--ease-museum); }
+.gate__status { font-family: var(--font-display); font-size: var(--fs-32); }
+.gate__countdown { font-size: var(--fs-18); color: var(--paper-200); }
+.gate__time { font-family: var(--font-display); font-variant-numeric: tabular-nums; color: var(--brass-300); }
+.gate__why { font-size: var(--fs-14); color: var(--muted); max-width: 60ch; }
+.gate__replays { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-2); }
+.gate__frugal { border-color: rgb(95 227 214 / 0.45); }
+.gate__frugal svg { color: var(--cyan-300); }
+.gate__tag { margin-left: var(--space-2); padding-left: var(--space-3); border-left: 1px solid var(--line); color: var(--cyan-300); font-size: var(--fs-12); font-weight: 700; }
+.gate__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-5); margin-top: var(--space-4); }
+
+.transcript { width: min(100%, 1280px); margin: 0 auto; padding: var(--space-4) var(--space-5); border-radius: var(--radius-md); scroll-margin-top: calc(var(--hud-height) + 16px); }
+.transcript summary { cursor: pointer; font-weight: 600; color: var(--paper-100); }
+.transcript ol { margin: var(--space-4) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-3); max-width: 70ch; }
+.transcript li { display: grid; grid-template-columns: 56px 1fr; gap: var(--space-3); color: var(--paper-200); }
+.transcript time { font-variant-numeric: tabular-nums; color: var(--brass-400); font-weight: 600; }
+
+/* desktop: video takes the top of the viewport, the title block overlaps the bottom gradient */
+@media (min-width: 1000px) {
+  .hero { padding-top: calc(var(--hud-height) + var(--space-3)); }
+  .hero__stage { width: min(100%, 1400px); }
+  .projection__frame { aspect-ratio: auto; height: min(66dvh, calc((100vw - 2 * var(--space-8)) * 9 / 16)); }
+  .projection__frame::before { content: ""; position: absolute; inset: 55% 0 0 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent, rgb(var(--bg-rgb) / 0.92)); }
+  /* before the film starts the title sits over the projection; once it plays it steps aside so the controls stay reachable */
+  .hero__copy { width: min(100%, 1400px); margin-top: 0; padding: 0 clamp(var(--space-5), 4vw, var(--space-8)); z-index: 2; pointer-events: none; transition: margin-top var(--dur-slow) var(--ease-museum); }
+  .hero[data-state="idle"] .hero__copy { margin-top: calc(-1 * clamp(150px, 22dvh, 230px)); }
+  .hero:not([data-state="idle"]) .projection__frame::before { opacity: 0; }
+  .projection__frame::before { transition: opacity var(--dur-slow); }
+  .hero__copy > * { pointer-events: auto; }
+  .hero__televora { text-align: right; }
+}
+@media (max-width: 999px) {
+  .hero__title { font-size: var(--fs-72); }
+}
+@media (max-width: 640px) {
+  .projection__play { width: 60px; height: 60px; margin: -30px 0 0 -30px; top: 66%; }
+  .projection__play svg { width: 24px; height: 24px; margin-left: 3px; }
+  .projection__archive { left: var(--space-2); top: var(--space-2); gap: var(--space-2); font-size: 10px; }
+}
+
+/* light theme: the film stays a dark screen; the title sits below it instead of over its fade */
+:root[data-theme="light"] .hero[data-state="idle"] .hero__copy { margin-top: 0; }
+:root[data-theme="light"] .projection__frame::before { display: none; }

@@ -1,0 +1,25 @@
+import { useParams } from 'react-router-dom';
+import { MuseumLobby } from '../components/museum/MuseumLobby';
+import { Overlay } from '../components/shell/Overlay';
+import { CHALLENGES, isChallengeId } from '../data/challenges';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import NotFound from './NotFound';
+
+export default function Challenge() {
+  const { challengeId } = useParams();
+  const challenge = isChallengeId(challengeId) ? CHALLENGES[challengeId] : null;
+  useDocumentTitle(challenge ? `Défi ${challenge.title}` : 'Salle introuvable');
+  if (!challenge) return <NotFound />;
+
+  return (
+    <>
+      <MuseumLobby />
+      <Overlay title={challenge.title} kicker={`Défi · ${challenge.partner}`}>
+        <p className="overlay-copy">{challenge.summary}</p>
+        <p className="overlay-soon">
+          <span className="tag tag--soon">Bientôt</span> Cette salle ouvre dans une prochaine étape du chantier.
+        </p>
+      </Overlay>
+    </>
+  );
+}

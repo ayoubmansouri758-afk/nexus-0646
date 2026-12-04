@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-standalone
+coverage
+playwright-report
+test-results
+tools/teaser/frames
+*.local
+.DS_Store
+.env
+.env.*
+preview
