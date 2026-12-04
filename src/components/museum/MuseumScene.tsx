@@ -1,20 +1,20 @@
 // The 3D corridor (Part 03 §3). Loaded lazily, only when the visitor enters the museum.
-// Built from primitives: no GLB, no texture. One instanced mesh per repeated element.
+// Built from primitives and procedural canvas textures: no GLB, no downloads.
+// Pedestal exhibits are adapted from the `souvenirs-du-futur` three.js workspace.
 // The scene is decorative; all content lives in the DOM (YearPanel).
 
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { ERA_CONFIG, getEra, yearToZ, type EraConfig, type Palette } from '../../scenes/eras';
+import { ERA_CONFIG, getEra, yearToZ, clampYear, type Palette } from '../../scenes/eras';
 import { useExperience } from '../../stores/useExperience';
 import { useTimeline } from '../../stores/useTimeline';
 import { useMuseum } from '../../stores/useMuseum';
 import type { Quality } from '../../hooks/useLowPower';
+import { LegacyExhibits } from './LegacyExhibits';
 
 const ARCH_STEP = 4;
 const ARCH_COUNT = 14; // z = 4 … -48
-const CASE_STEP = 8;
-const CASE_COUNT = 7; // per side
 
 interface SceneProps {
   quality: Exclude<Quality, '2d'>;
@@ -24,12 +24,34 @@ interface SceneProps {
 
 const DPR: Record<SceneProps['quality'], number | [number, number]> = { high: [1, 1.5], medium: 1, low: 0.75 };
 
-/** Smoothly carries the camera along the corridor, with a walking bob and pointer parallax. */
+/**
+ * Smoothly carries the camera along the corridor, with a walking bob and pointer parallax.
+ * Scrolling the mouse wheel over the 3D backdrop walks through time: the corridor and its
+ * exhibits slide past while the year panel follows. Overlays (panels, timeline) keep their
+ * own scrolling because the listener only reacts to the canvas itself.
+ */
 function CameraRig({ reducedMotion }: { reducedMotion: boolean }) {
   const year = useTimeline((s) => s.currentYear);
+  const setYear = useTimeline((s) => s.setYear);
   const target = yearToZ(year) + 6;
-  const { camera } = useThree();
+  const { camera, gl } = useThree();
   const first = useRef(true);
+  const acc = useRef(0);
+
+  useEffect(() => {
+    const el = gl.domElement;
+    const onWheel = (e: WheelEvent) => {
+      if (e.target !== el) return; // let scrollable overlays handle their own wheel
+      e.preventDefault();
+      acc.current += e.deltaY;
+      if (Math.abs(acc.current) < 80) return;
+      const dir = Math.sign(acc.current);
+      acc.current = 0;
+      setYear(clampYear(useTimeline.getState().currentYear + dir));
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [gl, setYear]);
 
   useFrame((state, delta) => {
     if (first.current || reducedMotion) {
@@ -91,11 +113,9 @@ function EraLighting({ palette, light }: { palette: Palette; light: boolean }) {
   );
 }
 
-/** Arches, plinths and glass cases: three instanced meshes for the whole corridor. */
+/** Arches, floor and walls: the corridor shell. Exhibits come from LegacyExhibits. */
 function Corridor({ palette }: { palette: Palette }) {
   const arches = useRef<THREE.InstancedMesh>(null);
-  const plinths = useRef<THREE.InstancedMesh>(null);
-  const glass = useRef<THREE.InstancedMesh>(null);
 
   useEffect(() => {
     const m = new THREE.Matrix4();
@@ -103,17 +123,7 @@ function Corridor({ palette }: { palette: Palette }) {
       m.makeTranslation(0, 0, 4 - i * ARCH_STEP);
       arches.current?.setMatrixAt(i, m);
     }
-    let n = 0;
-    for (let i = 0; i < CASE_COUNT; i++) {
-      for (const side of [-1, 1]) {
-        m.makeTranslation(side * 2.4, 0.45, -i * CASE_STEP - 2);
-        plinths.current?.setMatrixAt(n, m);
-        m.makeTranslation(side * 2.4, 1.25, -i * CASE_STEP - 2);
-        glass.current?.setMatrixAt(n, m);
-        n++;
-      }
-    }
-    for (const mesh of [arches.current, plinths.current, glass.current]) if (mesh) mesh.instanceMatrix.needsUpdate = true;
+    if (arches.current) arches.current.instanceMatrix.needsUpdate = true;
   }, []);
 
   return (
@@ -132,103 +142,10 @@ function Corridor({ palette }: { palette: Palette }) {
         <torusGeometry args={[3.2, 0.06, 8, 48, Math.PI]} />
         <meshStandardMaterial color="#c9a46a" metalness={0.8} roughness={0.35} />
       </instancedMesh>
-      <instancedMesh ref={plinths} args={[undefined, undefined, CASE_COUNT * 2]}>
-        <boxGeometry args={[0.9, 0.9, 0.9]} />
-        <meshStandardMaterial color={palette.wall} roughness={0.7} />
-      </instancedMesh>
-      <instancedMesh ref={glass} args={[undefined, undefined, CASE_COUNT * 2]}>
-        <boxGeometry args={[0.8, 0.7, 0.8]} />
-        <meshStandardMaterial color="#bfe9ff" transparent opacity={0.08} roughness={0.1} metalness={0.2} depthWrite={false} />
-      </instancedMesh>
       <mesh position={[0, 2.2, -47]}>
         <torusGeometry args={[1.4, 0.05, 12, 64]} />
         <meshBasicMaterial color="#5fe3d6" />
       </mesh>
-    </group>
-  );
-}
-
-/** One low-poly prop from primitives (Part 03 §3.5). */
-function Prop({ kind, accent }: { kind: EraConfig['props'][number]; accent: string }) {
-  const glow = <meshStandardMaterial color={accent} emissive={accent} emissiveIntensity={1.2} />;
-  const body = <meshStandardMaterial color="#2a2a30" roughness={0.6} />;
-  switch (kind) {
-    case 'crt':
-      return (
-        <group>
-          <mesh>{<boxGeometry args={[0.5, 0.4, 0.45]} />}{body}</mesh>
-          <mesh position={[0, 0.01, 0.23]}>{<planeGeometry args={[0.38, 0.28]} />}{glow}</mesh>
-        </group>
-      );
-    case 'phone':
-      return (
-        <group rotation-x={-0.3}>
-          <mesh>{<boxGeometry args={[0.16, 0.32, 0.03]} />}{body}</mesh>
-          <mesh position={[0, 0.04, 0.017]}>{<planeGeometry args={[0.12, 0.16]} />}{glow}</mesh>
-        </group>
-      );
-    case 'server':
-      return (
-        <group>
-          <mesh>{<boxGeometry args={[0.3, 0.5, 0.3]} />}{body}</mesh>
-          {[0, 1, 2, 3].map((i) => (
-            <mesh key={i} position={[0.1, -0.18 + i * 0.12, 0.151]}>
-              {<planeGeometry args={[0.03, 0.03]} />}
-              {glow}
-            </mesh>
-          ))}
-        </group>
-      );
-    case 'drone':
-      return (
-        <group>
-          <mesh>{<boxGeometry args={[0.18, 0.06, 0.18]} />}{body}</mesh>
-          {[-1, 1].flatMap((x) =>
-            [-1, 1].map((z) => (
-              <mesh key={`${x}${z}`} position={[x * 0.16, 0.04, z * 0.16]}>
-                {<cylinderGeometry args={[0.07, 0.07, 0.01, 16]} />}
-                {glow}
-              </mesh>
-            )),
-          )}
-        </group>
-      );
-    case 'hologram':
-      return (
-        <group>
-          <mesh position={[0, -0.15, 0]}>{<coneGeometry args={[0.2, 0.3, 24, 1, true]} />}<meshBasicMaterial color={accent} transparent opacity={0.25} /></mesh>
-          <mesh position={[0, 0.15, 0]}>{<sphereGeometry args={[0.16, 12, 8]} />}<meshBasicMaterial color={accent} wireframe /></mesh>
-        </group>
-      );
-    case 'seed':
-      return (
-        <group>
-          <mesh>{<cylinderGeometry args={[0.18, 0.18, 0.4, 24]} />}{body}</mesh>
-          <mesh position={[0, 0, 0.181]}>{<torusGeometry args={[0.08, 0.015, 8, 24]} />}<meshStandardMaterial color="#c9a46a" metalness={0.8} roughness={0.3} /></mesh>
-        </group>
-      );
-    default:
-      return (
-        <group rotation-x={Math.PI / 2}>
-          <mesh>{<cylinderGeometry args={[0.22, 0.22, 0.04, 32]} />}<meshStandardMaterial color="#c9a46a" metalness={0.8} roughness={0.3} /></mesh>
-        </group>
-      );
-  }
-}
-
-/** The era's props sit in the two display cases nearest to the visitor. */
-function EraProps({ era, palette }: { era: EraConfig; palette: Palette }) {
-  const year = useTimeline((s) => s.currentYear);
-  const z = yearToZ(year);
-  const caseIndex = Math.min(CASE_COUNT - 1, Math.max(0, Math.round((-z - 2) / CASE_STEP)));
-  const caseZ = -caseIndex * CASE_STEP - 2;
-  return (
-    <group>
-      {[-1, 1].map((side, i) => (
-        <group key={side} position={[side * 2.4, 1.2, caseZ]}>
-          <Prop kind={era.props[i % era.props.length]!} accent={palette.accent} />
-        </group>
-      ))}
     </group>
   );
 }
@@ -294,7 +211,7 @@ export default function MuseumScene({ quality, reducedMotion, active }: ScenePro
       <CameraRig reducedMotion={reducedMotion} />
       <EraLighting key={light ? "day" : "night"} palette={palette} light={light} />
       <Corridor palette={palette} />
-      <EraProps era={era} palette={palette} />
+      <LegacyExhibits quality={quality} reducedMotion={reducedMotion} light={light} />
       <Dust count={quality === 'high' ? 120 : 40} reducedMotion={reducedMotion} color={light ? '#9a7437' : '#ecd6b0'} />
       <FpsWatchdog />
     </Canvas>
