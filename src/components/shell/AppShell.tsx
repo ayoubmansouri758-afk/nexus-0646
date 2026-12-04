@@ -14,7 +14,9 @@ import { OverlayRoot } from './Overlay';
 import { SkipLink } from './SkipLink';
 import { Timeline } from './Timeline';
 import { ToastRegion } from './ToastRegion';
+import { CrackOverlay } from '../casse/CrackOverlay';
 import '../../styles/shell.css';
+import '../../styles/casse.css';
 
 export function AppShell() {
   const { pathname } = useLocation();
@@ -49,6 +51,7 @@ export function AppShell() {
       </main>
       {inMuseum && <Timeline />}
       {inMuseum && <ArtifactDock />}
+      <CrackOverlay />
       {detour && <DetourTransition />}
       <OverlayRoot />
       <ToastRegion />

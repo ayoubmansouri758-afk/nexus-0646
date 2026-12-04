@@ -14,10 +14,12 @@ interface DialogProps {
   variant?: 'room' | 'sheet';
   /** asked before closing from the backdrop (e.g. an unsaved game) */
   confirmClose?: string;
+  /** extra class on the dialog wrapper (e.g. a wide game panel) */
+  className?: string;
 }
 
 /** Modal dialog in the overlay layer: focus trap, Escape, focus return, labelled. */
-export function Dialog({ title, kicker, onClose, children, variant = 'room', confirmClose }: DialogProps) {
+export function Dialog({ title, kicker, onClose, children, variant = 'room', confirmClose, className }: DialogProps) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   useFocusTrap(ref, true, onClose);
@@ -29,7 +31,7 @@ export function Dialog({ title, kicker, onClose, children, variant = 'room', con
   };
 
   return createPortal(
-    <div className={cn('dialog', `dialog--${variant}`)}>
+    <div className={cn('dialog', `dialog--${variant}`, className)}>
       <div className="dialog__backdrop" onClick={onBackdrop} aria-hidden="true" />
       <div ref={ref} className="dialog__panel glass-brass" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <header className="dialog__head">
