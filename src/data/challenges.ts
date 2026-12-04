@@ -25,7 +25,7 @@ export const CHALLENGES: Record<ChallengeId, Challenge> = {
     id: 'greenskill',
     title: 'GreenSkill',
     partner: 'Salvia Développement',
-    summary: 'Une compétence Claude qui repère le code trop gourmand et propose une correction.',
+    summary: 'Un laboratoire qui transforme les signaux du climat en pistes d’action, du code au quotidien.',
   },
   ia: {
     id: 'ia',

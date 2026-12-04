@@ -193,6 +193,17 @@ Then copy `CLAUDE.md` and `docs/` into it.
   instead of its first thirty entries. 2042 has no dated entry in the catalogue: Nexi says so and
   offers 2041 and 2043 rather than inventing a milestone.
 
+## Part 08: GreenSkill Futures (December 2026)
+
+- **Signal → lever:** the `/defi/greenskill` lab reads three documented signals (temperature, ozone hole,
+  sea level) from the Part 04 catalogue and pairs each bad trajectory with concrete levers. Figures come
+  from NASA, WMO/UNEP and IPCC AR6; the levers are known courses of action, never invented scores.
+- **No mixed baselines:** the temperature reading stays on the 1951–1980 observation baseline; the
+  IPCC projection is explicitly labelled 1850–1900.
+- **Honest sea level:** the 2046 value is the museum's arithmetic floor at today's rate, presented as a
+  minimum, not a forecast.
+- **Visitor plan:** each lever can be ticked into a session plan; nothing is stored beyond the page.
+
 ## Open questions (Appendix B, needed before Part 07 and Part 11)
 
 1. Real 30-second video available, or placeholder?

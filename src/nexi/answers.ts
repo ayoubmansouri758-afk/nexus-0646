@@ -299,8 +299,11 @@ function answerChallenge(id: ChallengeId | undefined): Answer {
 function answerGreenskill(): Answer {
   const challenge = CHALLENGES.greenskill;
   return {
-    text: `GreenSkill, proposé par ${challenge.partner}, est une compétence Claude qui repère le code trop gourmand et propose une correction. ${challenge.summary} C’est le défi de sobriété numérique du musée.`,
-    actions: [{ kind: 'route', label: 'Ouvrir GreenSkill', to: '/defi/greenskill' }],
+    text: `GreenSkill, proposé par ${challenge.partner}, est le laboratoire de sobriété du musée. Il lit la température, l’ozone et le niveau de la mer, puis propose des pistes concrètes pour chaque mauvaise trajectoire. Côté code, il repère aussi ce qui consomme pour rien.`,
+    actions: [
+      { kind: 'route', label: 'Ouvrir GreenSkill', to: '/defi/greenskill' },
+      climateAction(),
+    ],
   };
 }
 

@@ -22,6 +22,7 @@ import { useMcpBridge } from '../../nexi/useMcpBridge';
 import '../../styles/shell.css';
 import '../../styles/casse.css';
 import '../../styles/nexi.css';
+import '../../styles/green.css';
 
 export function AppShell() {
   const { pathname } = useLocation();
