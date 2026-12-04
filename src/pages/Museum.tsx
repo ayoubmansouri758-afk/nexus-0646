@@ -4,6 +4,7 @@ import { MuseumLobby } from '../components/museum/MuseumLobby';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useExperience } from '../stores/useExperience';
 import { useMuseum } from '../stores/useMuseum';
+import { useNexiTour } from '../stores/useNexiTour';
 import { useTimeline } from '../stores/useTimeline';
 import { clampYear, getEra, roomLabel } from '../scenes/eras';
 
@@ -20,10 +21,14 @@ export default function Museum() {
   const { search } = useLocation();
   const panel = new URLSearchParams(search).get('panneau');
 
-  // a deep link with a year lands directly in the museum (useful for the jury)
+  // a deep link with a year lands directly in the museum (useful for the jury).
+  // While Nexi's tour is walking, the URL follows the timeline: never write it
+  // back into the store, or the two effects fight and the year oscillates.
   useEffect(() => {
     setEntered(true);
-    if (yearParam !== undefined) setYear(clampYear(Number(yearParam)));
+    if (yearParam !== undefined && !useNexiTour.getState().active) {
+      setYear(clampYear(Number(yearParam)));
+    }
   }, [yearParam, setYear, setEntered]);
 
   // the URL follows the year with replace, so history is not flooded

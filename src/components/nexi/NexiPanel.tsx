@@ -13,6 +13,7 @@ import { NexiIcon } from './NexiIcon';
 
 const SUGGESTIONS = [
   'Que s’est-il passé en 2006 ?',
+  'Guide-moi en 2017',
   'Le climat en 2046 ?',
   'Comment protéger mon ordinateur ?',
 ];

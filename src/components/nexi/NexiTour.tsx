@@ -27,6 +27,13 @@ export function NexiTour() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const pathnameRef = useRef(pathname);
+  // `useNavigate` gets a new identity after every navigation. Keeping it in a
+  // ref stops the URL rewrite from restarting the walk on every step.
+  const navigateRef = useRef(navigate);
+
+  useEffect(() => {
+    navigateRef.current = navigate;
+  }, [navigate]);
 
   useEffect(() => {
     pathnameRef.current = pathname;
@@ -36,14 +43,14 @@ export function NexiTour() {
     if (!active) return;
 
     if (!pathnameRef.current.startsWith('/musee')) {
-      navigate(`/musee/${from}`, { replace: true });
+      navigateRef.current(`/musee/${from}`, { replace: true });
     }
 
     let cancelled = false;
     const timers: number[] = [];
 
     const finish = () => {
-      navigate(`/musee/${target}`, { replace: true });
+      navigateRef.current(`/musee/${target}`, { replace: true });
       end();
       timers.push(window.setTimeout(clearComment, COMMENT_LINGER_MS));
     };
@@ -79,7 +86,7 @@ export function NexiTour() {
       cancelled = true;
       timers.forEach((t) => window.clearTimeout(t));
     };
-  }, [active, from, target, reducedMotion, navigate, setYear, update, end, clearComment]);
+  }, [active, from, target, reducedMotion, setYear, update, end, clearComment]);
 
   return null;
 }

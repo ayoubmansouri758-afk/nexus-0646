@@ -41,6 +41,69 @@ interface Rule {
   phrases: string[];
 }
 
+/**
+ * Motion verbs that turn a mentioned year or era into an actual guided move.
+ * Kept separate from the scoring catalogue so a plain "Que s'est-il passé en
+ * 2017 ?" stays a question while "guide-moi en 2017" starts the tour.
+ */
+const NAVIGATION_HINTS = [
+  'guide',
+  'guider',
+  'guides',
+  'guidez',
+  'guide moi',
+  'guide me',
+  'guide me to',
+  'dirige',
+  'diriger',
+  'dirigez',
+  'dirige moi',
+  'emmene',
+  'emmener',
+  'emmenez',
+  'emmene moi',
+  'amene',
+  'amener',
+  'amenez',
+  'amene moi',
+  'prends moi',
+  'prend moi',
+  'montre',
+  'montrer',
+  'montre moi',
+  'montrez moi',
+  'show me',
+  'conduis',
+  'conduire',
+  'conduis moi',
+  'va en',
+  'va a',
+  'va vers',
+  'vas en',
+  'vas a',
+  'aller en',
+  'aller a',
+  'aller vers',
+  'navigue',
+  'naviguer',
+  'navigate',
+  'navigate to',
+  'direction',
+  'teleporte',
+  'teleporter',
+  'deplace moi',
+  'deplace toi',
+  'deplacer',
+  'take me',
+  'take me to',
+  'bring me',
+  'bring me to',
+  'lead me',
+  'go to',
+  'go to year',
+  'go to the year',
+];
+
 /** Lowercase, remove accents and punctuation, collapse spaces. */
 export function normalize(text: string): string {
   return text
@@ -198,22 +261,7 @@ const RULES: Rule[] = [
   {
     id: 'navigate',
     weight: 2.6,
-    phrases: [
-      'emmene',
-      'amene',
-      'va en',
-      'va a',
-      'aller en',
-      'aller a',
-      'navigue',
-      'conduis',
-      'direction',
-      'teleporte',
-      'take me',
-      'take me to',
-      'bring me',
-      'go to year',
-    ],
+    phrases: NAVIGATION_HINTS,
   },
   {
     id: 'year',
@@ -251,6 +299,12 @@ export function hasPhrase(text: string, phrase: string): boolean {
   const p = normalize(phrase);
   if (!p) return false;
   return new RegExp(`(^| )${escapePhrase(p)}( |$)`).test(text);
+}
+
+/** Does the sentence contain a motion verb ("guide", "take me", "emmène")? */
+export function wantsNavigation(input: string): boolean {
+  const text = normalize(input);
+  return NAVIGATION_HINTS.some((phrase) => hasPhrase(text, phrase));
 }
 
 /** First year in the museum range mentioned in the text. */
@@ -301,8 +355,30 @@ export function matchIntent(input: string): IntentMatch {
   const year = extractYear(text);
   const era = extractEra(text);
   const challenge = extractChallenge(text);
+  const navigation = wantsNavigation(text);
+
+  // A bare year ("2017", "en 2017") is a request to go there; a question with
+  // a verb ("que s'est-il passé en 2017") stays informational.
+  if (year !== undefined && /^(l |en |annee |year )?20\d{2}$/.test(text)) {
+    return { id: 'navigate', confidence: 0.9, year, era, challenge };
+  }
 
   const [best] = scoreRules(text);
+
+  // "Guide-moi en 2017", "take me to 2032": honour the movement even if the
+  // year rule scores higher. A named topic (climat, défi…) keeps its answer.
+  if (year !== undefined && navigation && (!best || best.score <= 0 || best.id === 'navigate' || best.id === 'year')) {
+    return { id: 'navigate', confidence: 0.9, year, era, challenge };
+  }
+  if (
+    year === undefined &&
+    era !== undefined &&
+    navigation &&
+    (!best || best.score <= 0 || best.id === 'navigate' || best.id === 'era')
+  ) {
+    return { id: 'navigate', confidence: 0.8, era, challenge };
+  }
+
   if (!best || best.score <= 0) {
     if (year !== undefined) return { id: 'year', confidence: 0.6, year, era, challenge };
     if (era !== undefined) return { id: 'era', confidence: 0.55, era, challenge };

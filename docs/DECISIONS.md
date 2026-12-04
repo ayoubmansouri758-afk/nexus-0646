@@ -187,6 +187,11 @@ Then copy `CLAUDE.md` and `docs/` into it.
 - **Live answers:** opt-in only. The site calls `${VITE_MCP_URL}/api/nex`; the MCP server exposes
   `POST /api/nex` with origin allowlist, payload validation, a 12/minute/IP limit and `503` when
   `GROQ_API_KEY` is absent. Any failure falls back to the scripted answer, so Nexi always replies.
+- **Guided years:** "guide-moi en 2017", "take me to 2032", "montre-moi 2017" and a bare year all
+  match the navigation intent and start the auto-tour, even when live answers are on; the panel folds,
+  the cartouche walks and the URL follows. The live model now receives the full 2006–2046 timeline
+  instead of its first thirty entries. 2042 has no dated entry in the catalogue: Nexi says so and
+  offers 2041 and 2043 rather than inventing a milestone.
 
 ## Open questions (Appendix B, needed before Part 07 and Part 11)
 

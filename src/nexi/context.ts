@@ -5,11 +5,11 @@
 import { CHALLENGES } from '../data/challenges';
 import { OZONE_MAX, SCENARIOS, SEA_LEVEL, TEMPERATURE } from '../data/climate';
 import { ROOMS, ROOM_ORDER } from '../data/rooms';
-import { TIMELINE } from '../data/timeline';
+import { KIND_LABEL, TIMELINE } from '../data/timeline';
 import { ERAS } from '../scenes/eras';
 import { frDecimal } from '../lib/typo';
 
-const MAX_CONTEXT = 12_000;
+const MAX_CONTEXT = 24_000;
 
 export function buildMuseumContext(): string {
   const lines: string[] = [
@@ -28,9 +28,17 @@ export function buildMuseumContext(): string {
     lines.push(`- ${era.room} : ${era.from}–${era.to}.`);
   }
 
-  lines.push('', 'Ligne du temps (échantillon) :');
-  for (const entry of TIMELINE.slice(0, 30)) {
-    lines.push(`- ${entry.year} · ${entry.title} [${entry.kind}] : ${entry.summary}`);
+  lines.push('', 'Ligne du temps complète, 2006–2046 :');
+  for (const entry of TIMELINE) {
+    lines.push(`- ${entry.year} · ${entry.title} [${KIND_LABEL[entry.kind]}] : ${entry.summary}`);
+  }
+
+  const emptyYears: number[] = [];
+  for (let year = 2006; year <= 2046; year += 1) {
+    if (!TIMELINE.some((entry) => entry.year === year)) emptyYears.push(year);
+  }
+  if (emptyYears.length > 0) {
+    lines.push(`- Années sans entrée datée (le dire, ne rien inventer) : ${emptyYears.join(', ')}.`);
   }
 
   lines.push('', 'Climat :');
@@ -57,6 +65,8 @@ export function buildMuseumContext(): string {
     'Règles : répondre uniquement à partir de ce contexte ; si la réponse n’y est pas, dire que vous ne savez pas.',
     'Ne jamais donner de conseil médical, juridique ou financier. Ne jamais demander de données personnelles.',
     'Distinguez toujours fait réel, projection et fiction prospective.',
+    'Le contexte couvre toutes les années 2006–2046 : ne dites jamais qu’une année est hors catalogue si elle figure ci-dessus.',
+    'Pour une demande de déplacement (« guide-moi en 2017 »), confirmez l’année et la salle ; la frise s’occupe du trajet.',
   );
 
   return lines.join('\n').slice(0, MAX_CONTEXT);

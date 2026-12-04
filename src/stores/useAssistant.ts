@@ -1,7 +1,7 @@
 import { create } from 'zustand';
-import type { Era } from '../scenes/eras';
+import { ERAS, type Era } from '../scenes/eras';
 import { buildAnswer, type NexiAction, type NexiSource } from '../nexi/answers';
-import { matchIntent, type IntentMatch } from '../nexi/intents';
+import { matchIntent } from '../nexi/intents';
 import { askLive } from '../nexi/live';
 import { useNexiTour } from './useNexiTour';
 import { useTimeline } from './useTimeline';
@@ -91,14 +91,13 @@ export const useAssistant = create<AssistantState>((set, get) => ({
     set({ messages: history, typing: true });
     writeStoredMessages(history);
 
-    // "Emmène-moi en 2046": answer first, then fold the panel and let the
-    // cartouche walk the frise. The actual timers live in NexiTour.
-    const depart = (intent: IntentMatch) => {
-      if (intent.id !== 'navigate' || intent.year === undefined) return;
+    // "Emmène-moi en 2046": answer, then fold the panel and let the cartouche
+    // walk the frise. Navigation never waits for the optional live model.
+    const depart = (intentYear: number) => {
       window.setTimeout(() => {
         set({ open: false });
-        useNexiTour.getState().start(intent.year!, useTimeline.getState().currentYear);
-      }, 850);
+        useNexiTour.getState().start(intentYear, useTimeline.getState().currentYear);
+      }, 700);
     };
 
     const deliver = (answer: ReturnType<typeof buildAnswer>) => {
@@ -113,10 +112,18 @@ export const useAssistant = create<AssistantState>((set, get) => ({
       const next = [...get().messages, message].slice(-MAX_MESSAGES);
       set({ messages: next, typing: false });
       writeStoredMessages(next);
-      depart(match);
     };
 
     const scripted = () => buildAnswer(match);
+    const targetYear = match.year ?? (match.era ? ERAS[match.era].from : undefined);
+
+    // A navigation command is answered from the catalogue and starts the tour
+    // straight away. Live mode would add latency and could miss the movement.
+    if (match.id === 'navigate' && targetYear !== undefined) {
+      depart(targetYear);
+      window.setTimeout(() => deliver(scripted()), ANSWER_DELAY_MS);
+      return;
+    }
 
     if (get().live) {
       void askLive(history.map((m) => ({ role: m.role, text: m.text }))).then((reply) => {

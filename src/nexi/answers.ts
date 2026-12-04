@@ -89,6 +89,19 @@ function nearestPoint(points: DataPoint[], year: number): DataPoint | undefined 
   return best;
 }
 
+/** Closest documented years around an empty one, for a useful next step. */
+function documentedNeighbours(year: number, max = 2): number[] {
+  const found: number[] = [];
+  for (let distance = 1; distance <= 8 && found.length < max; distance += 1) {
+    for (const candidate of [year - distance, year + distance]) {
+      if (candidate < 2006 || candidate > 2046) continue;
+      if (entriesForYear(candidate).length > 0 && !found.includes(candidate)) found.push(candidate);
+      if (found.length >= max) break;
+    }
+  }
+  return found.sort((a, b) => a - b);
+}
+
 function formatEntry(entry: TimelineEntry): string {
   const kind = KIND_LABEL[entry.kind].toLocaleLowerCase('fr-FR');
   return `« ${entry.title} » — ${entry.summary} (${kind})`;
@@ -119,7 +132,7 @@ function answerIdentity(): Answer {
 function answerHelp(): Answer {
   return {
     text:
-      'Je peux vous raconter une année, décrire une salle, citer une mesure du climat ou expliquer un des cinq défis. Essayez « Que s’est-il passé en 2017 ? », « Le climat en 2046 ? » ou « Comment protéger mon ordinateur ? ». Je peux aussi vous emmener à une année : « Emmène-moi en 2046 ».',
+      'Je peux vous raconter une année, décrire une salle, citer une mesure du climat ou expliquer un des cinq défis. Essayez « Que s’est-il passé en 2017 ? », « Le climat en 2046 ? » ou « Comment protéger mon ordinateur ? ». Je peux aussi vous emmener à une année : « Guide-moi en 2017 » ou « Emmène-moi en 2046 ».',
     actions: [
       { kind: 'year', label: 'Aller en 2026', year: 2026 },
       climateAction(),
@@ -162,9 +175,19 @@ function answerYear(year: number): Answer {
   const actions: NexiAction[] = [yearAction(year), roomAction(room, `Voir ${ROOMS[room].name}`)];
 
   if (entries.length === 0) {
+    const neighbours = documentedNeighbours(year);
+    const nearby =
+      neighbours.length > 0
+        ? ` Les années documentées les plus proches sont ${neighbours
+            .map((y) => `${y} (${roomLabel(y)})`)
+            .join(' et ')}.`
+        : '';
     return {
-      text: `Je n’ai pas d’entrée datée pour ${year} dans mon catalogue. La ligne du temps va de 2006 à 2046 ; essayez une année voisine, ou demandez-moi une salle.`,
-      actions,
+      text: `Je n’ai pas d’entrée datée pour ${year} dans mon catalogue.${nearby} La ligne du temps va de 2006 à 2046 ; demandez-moi une année voisine, ou une salle.`,
+      actions: [
+        ...neighbours.map((y) => yearAction(y)),
+        roomAction(room, `Voir ${ROOMS[room].name}`),
+      ],
     };
   }
 
@@ -310,8 +333,12 @@ function answerIa(): Answer {
 
 function answerNavigate(match: IntentMatch): Answer {
   if (match.year !== undefined) {
+    const empty = entriesForYear(match.year).length === 0;
+    const note = empty
+      ? ' Le catalogue n’a pas d’entrée datée pour cette année : la frise s’y arrête sans rien inventer.'
+      : '';
     return {
-      text: `Je vous emmène en ${match.year}, ${roomLabel(match.year)}. Utilisez la frise pour explorer les années voisines.`,
+      text: `Je vous emmène en ${match.year}, ${roomLabel(match.year)}.${note} Utilisez la frise pour explorer les années voisines.`,
       actions: [yearAction(match.year), roomAction(roomForYear(match.year), 'Voir la salle')],
     };
   }
