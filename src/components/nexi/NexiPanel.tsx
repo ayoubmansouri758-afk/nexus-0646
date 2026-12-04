@@ -44,6 +44,7 @@ export function NexiPanel() {
   const navigate = useNavigate();
 
   const panelRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
   const titleId = useId();
   const hintId = useId();
   const [draft, setDraft] = useState('');
@@ -59,6 +60,11 @@ export function NexiPanel() {
     }
     previousSkin.current = skin;
   }, [open, skin]);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [messages, typing]);
 
   const close = () => setOpen(false);
 
@@ -144,7 +150,7 @@ export function NexiPanel() {
           {announcement}
         </p>
 
-        <ol className="nexi-messages" aria-live="polite" aria-relevant="additions text">
+        <ol ref={listRef} className="nexi-messages" aria-live="polite" aria-relevant="additions text">
           {messages.map((message) => (
             <li key={message.id} className={cn('nexi-msg', `nexi-msg--${message.role}`)}>
               <div className="nexi-msg__bubble">

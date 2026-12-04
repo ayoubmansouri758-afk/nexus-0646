@@ -38,12 +38,6 @@ export const IconLeaf = (p: P) => (
     <path d="M5 19l7-7" />
   </svg>
 );
-export const IconSpark = (p: P) => (
-  <svg {...base} {...p}>
-    <path d="M12 3v4M12 17v4M3 12h4M17 12h4" />
-    <path d="M12 8.5l1.2 2.3 2.3 1.2-2.3 1.2L12 15.5l-1.2-2.3L8.5 12l2.3-1.2z" />
-  </svg>
-);
 export const IconSoundOn = (p: P) => (
   <svg {...base} {...p}>
     <path d="M4 10v4h4l5 4V6L8 10z" />

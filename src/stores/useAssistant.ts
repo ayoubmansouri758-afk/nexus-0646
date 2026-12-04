@@ -91,6 +91,10 @@ export const useAssistant = create<AssistantState>((set, get) => ({
     set({ messages: history, typing: true });
     writeStoredMessages(history);
 
+    const watchdog = window.setTimeout(() => {
+      if (get().typing) set({ typing: false });
+    }, 10_000);
+
     // "Emmène-moi en 2046": answer, then fold the panel and let the cartouche
     // walk the frise. Navigation never waits for the optional live model.
     const depart = (intentYear: number) => {
@@ -101,6 +105,7 @@ export const useAssistant = create<AssistantState>((set, get) => ({
     };
 
     const deliver = (answer: ReturnType<typeof buildAnswer>) => {
+      window.clearTimeout(watchdog);
       const message: Message = {
         id: id(),
         role: 'nexi',
@@ -114,7 +119,16 @@ export const useAssistant = create<AssistantState>((set, get) => ({
       writeStoredMessages(next);
     };
 
-    const scripted = () => buildAnswer(match);
+    const scripted = (): ReturnType<typeof buildAnswer> => {
+      try {
+        return buildAnswer(match);
+      } catch {
+        return {
+          text: 'Je n’ai pas pu préparer cette réponse. Reformulez, ou choisissez une piste ci-dessous.',
+          actions: [],
+        };
+      }
+    };
     const targetYear = match.year ?? (match.era ? ERAS[match.era].from : undefined);
 
     // A navigation command is answered from the catalogue and starts the tour
@@ -126,9 +140,11 @@ export const useAssistant = create<AssistantState>((set, get) => ({
     }
 
     if (get().live) {
-      void askLive(history.map((m) => ({ role: m.role, text: m.text }))).then((reply) => {
-        deliver(reply ? { text: reply, actions: [] } : scripted());
-      });
+      void askLive(history.map((m) => ({ role: m.role, text: m.text })))
+        .then((reply) => {
+          deliver(reply ? { text: reply, actions: [] } : scripted());
+        })
+        .catch(() => deliver(scripted()));
       return;
     }
 

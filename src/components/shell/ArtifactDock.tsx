@@ -1,16 +1,15 @@
 import { useState, type ComponentType, type MouseEvent, type SVGProps } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAssistant } from '../../stores/useAssistant';
 import { useToast } from '../../stores/useToast';
 import { useTimeline } from '../../stores/useTimeline';
 import { useCasse } from '../casse/useCasse';
-import { IconCloud, IconHammer, IconLeaf, IconObjects, IconShield, IconSpark } from './Icons';
+import { IconCloud, IconHammer, IconLeaf, IconObjects, IconShield } from './Icons';
 
 interface Artifact {
   id: string;
   label: string;
   to: string;
-  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+  Icon?: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
 const ARTIFACTS: Artifact[] = [
@@ -18,7 +17,6 @@ const ARTIFACTS: Artifact[] = [
   { id: 'climat', label: 'Ouvrir l’Observatoire du climat', to: 'climat', Icon: IconCloud },
   { id: 'cyber', label: 'Bouclier : Cyber Escape', to: '/defi/cyber-escape', Icon: IconShield },
   { id: 'green', label: 'Feuille : GreenSkill', to: '/defi/greenskill', Icon: IconLeaf },
-  { id: 'nexi', label: 'Étincelle : Nexi, l’archiviste', to: '/defi/ia', Icon: IconSpark },
 ];
 
 /** The five objects of the museum. Each opens its room as an overlay route. */
@@ -30,14 +28,8 @@ export function ArtifactDock() {
   const year = useTimeline((s) => s.currentYear);
   const crack = useCasse((s) => s.crack);
   const strike = useCasse((s) => s.strike);
-  const setAssistantOpen = useAssistant((s) => s.setOpen);
 
   const openArtifact = (a: Artifact, e: MouseEvent<HTMLButtonElement>) => {
-    if (a.id === 'nexi') {
-      setAssistantOpen(true);
-      setOpen(false);
-      return;
-    }
     if (a.id === 'casse') {
       // Part 05 §3: first click cracks the glass; the next opens the bottom tool bar.
       // Keyboard activation has no pointer coordinates: break from the hammer itself.
@@ -94,7 +86,7 @@ export function ArtifactDock() {
                 onPointerEnter={() => preload(a)}
                 onFocus={() => preload(a)}
               >
-                <a.Icon />
+                {a.Icon ? <a.Icon /> : null}
                 <span className="dock__tip" aria-hidden="true">
                   {tip}
                 </span>
