@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useExperience } from '../../stores/useExperience';
+import { useTimeline } from '../../stores/useTimeline';
 import {
   OZONE_MAX,
   OZONE_MEAN,
@@ -17,6 +18,7 @@ import { SOURCES } from '../../data/sources';
 import { frDecimal } from '../../lib/typo';
 import { IconClose } from '../shell/Icons';
 import { DataTable, OzoneChart, SeaLevelChart, TABLES, TemperatureChart } from './ClimateCharts';
+import { CLIMATE_DETAILS_ID, ClimateNow } from './ClimateNow';
 import '../../styles/climate.css';
 
 type Tab = 'temperature' | 'ozone' | 'ocean';
@@ -84,12 +86,19 @@ export default function ClimateInstrument({ onClose }: { onClose: () => void }) 
   const titleRef = useRef<HTMLHeadingElement>(null);
   const ids = useId().replace(/:/g, '');
   const reduced = useExperience((s) => s.reducedMotion);
+  const timelineYear = useTimeline((s) => s.currentYear);
   const [tab, setTab] = useState<Tab>('temperature');
-  const [year, setYear] = useState(2026);
+  const [year, setYear] = useState(() => Math.min(MAX, Math.max(MIN, timelineYear)));
   const [scenario, setScenario] = useState<Scenario>('ssp245');
+  const [expanded, setExpanded] = useState(false);
   const [live, setLive] = useState('');
   const sea = useCountOnce(SEA_LEVEL.latest.value, tab === 'ocean', reduced);
   useFocusTrap(ref, true, onClose);
+
+  // The observatory follows the museum's timeline: the current year is the reading.
+  useEffect(() => {
+    setYear(Math.min(MAX, Math.max(MIN, timelineYear)));
+  }, [timelineYear]);
 
   useEffect(() => titleRef.current?.focus(), []);
   // announce the readout, throttled
@@ -129,6 +138,16 @@ export default function ClimateInstrument({ onClose }: { onClose: () => void }) 
           </button>
         </header>
 
+        <ClimateNow
+          year={year}
+          scenario={scenario}
+          expanded={expanded}
+          onToggle={() => setExpanded((v) => !v)}
+          onYear={setYear}
+        />
+
+        {expanded && (
+          <div id={CLIMATE_DETAILS_ID} className="climate__details">
         <div className="climate__tabs" role="tablist" aria-label="Mesures" onKeyDown={onTabKey}>
           {TABS.map((t) => (
             <button
@@ -217,13 +236,6 @@ export default function ClimateInstrument({ onClose }: { onClose: () => void }) 
           <p className="visually-hidden" aria-live="polite">{live}</p>
         </div>
 
-        <div className="climate__compare" role="group" aria-label="Comparer trois années">
-          {[2006, 2026, 2046].map((y) => (
-            <button key={y} type="button" className={year === y ? 'btn-etched is-on' : 'btn-etched'} aria-pressed={year === y} onClick={() => setYear(y)}>
-              {y}
-            </button>
-          ))}
-        </div>
         <table className="climate__strip">
           <caption className="visually-hidden">Comparaison 2006, 2026, 2046</caption>
           <thead>
@@ -254,6 +266,8 @@ export default function ClimateInstrument({ onClose }: { onClose: () => void }) 
             <a href={SOURCES.seaLevelIndicator.url} target="_blank" rel="noopener noreferrer">NASA niveau de la mer</a>. Dernière consultation : décembre 2026.
           </p>
         </footer>
+          </div>
+        )}
       </div>
     </div>,
     document.getElementById('overlay-root') ?? document.body,
