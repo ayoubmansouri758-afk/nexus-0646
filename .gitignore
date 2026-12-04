@@ -9,4 +9,5 @@ tools/teaser/frames
 .DS_Store
 .env
 .env.*
+!.env.example
 preview

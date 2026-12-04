@@ -31,6 +31,7 @@
 | Asset | Notes |
 |---|---|
 | Interface icons (`src/components/shell/Icons.tsx`) | Original line drawings |
+| NEXUS 0646 mark (`LogoMark.tsx`, `public/favicon.svg`, `public/brand/*`) | Redrawn from the team's supplied "06 NEXUS 46" circuit mark; rendered with `tools/brand/render-logo.mjs` |
 | Placeholder transmission (`public/media/nexus-0646-teaser*.mp4`, poster, captions, transcript) | Rendered from `tools/teaser/teaser.html`; synthesised sine-tone sound, no third-party footage, music or logos |
 | Favicon (`public/favicon.svg`) | Original |
 

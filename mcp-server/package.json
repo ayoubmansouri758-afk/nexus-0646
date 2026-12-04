@@ -1,0 +1,28 @@
+{
+  "name": "nexus-0646-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Serveur MCP du musée NEXUS 0646 — défi « IA qu'à demander » (Cyberg).",
+  "license": "MIT",
+  "bin": {
+    "nexus-0646-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "node scripts/sync-data.mjs && tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "start:http": "node dist/http.js",
+    "sync:data": "node scripts/sync-data.mjs",
+    "sync:data:check": "node scripts/sync-data.mjs --check",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.7"
+  }
+}

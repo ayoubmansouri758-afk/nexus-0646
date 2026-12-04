@@ -1,0 +1,2169 @@
+{
+  "version": 1,
+  "generated": "2026-12-04",
+  "rules": [
+    "Réponds uniquement à partir de ce fichier. Si la réponse n’y est pas, dis que tu ne sais pas.",
+    "Un élément \"reel\" est un fait sourcé : cite sa source. Une \"projection\" dépend d’un scénario : donne son fondement. Une \"prospective\" est une fiction du musée : dis-le.",
+    "Températures observées : écart à la moyenne 1951–1980 (NASA). Projections : écart à 1850–1900 (GIEC). Ne mélange jamais les deux.",
+    "Le trou d’ozone est en voie de guérison, pas guéri.",
+    "Pas de données personnelles, pas de conseil médical, juridique ou financier."
+  ],
+  "sources": {
+    "gistemp": {
+      "label": "NASA GISS — GISTEMP v4, indicateur de température globale",
+      "url": "https://science.nasa.gov/earth/explore/earth-indicators/global-temperature/",
+      "accessed": "2026-12"
+    },
+    "gistempData": {
+      "label": "NASA GISS — GISTEMP v4 (données)",
+      "url": "https://data.giss.nasa.gov/gistemp/",
+      "accessed": "2026-12"
+    },
+    "ipccAr6": {
+      "label": "GIEC AR6, Groupe I, Résumé pour les décideurs (2021)",
+      "url": "https://www.ipcc.ch/report/ar6/wg1/",
+      "accessed": "2026-12"
+    },
+    "ipccSr15": {
+      "label": "GIEC, rapport spécial Réchauffement de 1,5 °C (2018)",
+      "url": "https://www.ipcc.ch/sr15/",
+      "accessed": "2026-12"
+    },
+    "ozone2026": {
+      "label": "NASA et NOAA — Le trou d’ozone antarctique en 2026",
+      "url": "https://science.nasa.gov/earth/2026-ozone-hole/",
+      "accessed": "2026-12"
+    },
+    "ozone2025": {
+      "label": "NASA et NOAA — Le trou d’ozone 2025, 5e plus petit depuis 1992",
+      "url": "https://science.nasa.gov/solar-system/nasa-noaa-rank-2025-ozone-hole-as-5th-smallest-since-1992",
+      "accessed": "2026-12"
+    },
+    "ozoneWatch": {
+      "label": "NASA Ozone Watch",
+      "url": "https://ozonewatch.gsfc.nasa.gov/",
+      "accessed": "2026-12"
+    },
+    "wmoOzone2022": {
+      "label": "WMO/UNEP — Scientific Assessment of Ozone Depletion: 2022",
+      "url": "https://csl.noaa.gov/assessments/ozone/2022/",
+      "accessed": "2026-12"
+    },
+    "ozoneAnnual": {
+      "label": "NASA Ozone Watch — Annual Records (aire maximale, ozone minimal, moyenne 7 sept.–13 oct.)",
+      "url": "https://ozonewatch.gsfc.nasa.gov/statistics/annual_data.html",
+      "accessed": "2026-12"
+    },
+    "seaLevelIndicator": {
+      "label": "NASA — Indicateur Niveau de la mer (dernière mesure : novembre 2026)",
+      "url": "https://science.nasa.gov/earth/explore/earth-indicators/sea-leve",
+      "accessed": "2026-12"
+    },
+    "seaLevel2025": {
+      "label": "NASA JPL — La Niña a limité la hausse du niveau de la mer en 2025",
+      "url": "https://www.jpl.nasa.gov/news/nasa-analysis-shows-la-nina-limited-sea-level-rise-in-2025/",
+      "accessed": "2026-12"
+    },
+    "seaLevel": {
+      "label": "NASA — Niveau moyen des océans depuis 1993 (altimétrie satellite)",
+      "url": "https://sealevel.nasa.gov/understanding-sea-level/key-indicators/global-mean-sea-level/",
+      "accessed": "2026-12"
+    },
+    "seaLevelRate": {
+      "label": "NASA Earthdata — Le rythme de hausse du niveau marin a doublé en trente ans",
+      "url": "https://www.earthdata.nasa.gov/learn/data-in-action/rate-global-sea-level-rise-doubled-during-past-three-decades",
+      "accessed": "2026-12"
+    },
+    "paris": {
+      "label": "CCNUCC — L’Accord de Paris",
+      "url": "https://unfccc.int/process-and-meetings/the-paris-agreement",
+      "accessed": "2026-12"
+    },
+    "euClimateLaw": {
+      "label": "Commission européenne — Loi européenne sur le climat",
+      "url": "https://climate.ec.europa.eu/eu-action/european-climate-law_fr",
+      "accessed": "2026-12"
+    },
+    "nuit": {
+      "label": "La Nuit de l’Info (site officiel)",
+      "url": "https://www.nuitdelinfo.com",
+      "accessed": "2026-12"
+    },
+    "nuitHistory": {
+      "label": "Société informatique de France, 1024 n° 15 (2020) — La Nuit de l’info",
+      "url": "https://www.societe-informatique-de-france.fr/wp-content/uploads/2020/04/1024_15_2020_107.pdf",
+      "accessed": "2026-12"
+    }
+  },
+  "eras": [
+    {
+      "id": "origines",
+      "label": "Origines",
+      "years": [
+        2006,
+        2012
+      ],
+      "mood": "Les débuts, l’analogique qui bascule"
+    },
+    {
+      "id": "reseaux",
+      "label": "Réseaux",
+      "years": [
+        2013,
+        2019
+      ],
+      "mood": "Le monde se met en réseau"
+    },
+    {
+      "id": "resilience",
+      "label": "Résilience",
+      "years": [
+        2020,
+        2026
+      ],
+      "mood": "Tenir, comprendre, reconstruire"
+    },
+    {
+      "id": "solutions",
+      "label": "Solutions",
+      "years": [
+        2027,
+        2035
+      ],
+      "mood": "Réparer ce qui peut l’être"
+    },
+    {
+      "id": "horizon",
+      "label": "Horizon",
+      "years": [
+        2036,
+        2046
+      ],
+      "mood": "Ce que nous choisissons de devenir"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "origines",
+      "name": "Salle des Origines",
+      "years": [
+        2006,
+        2012
+      ],
+      "promise": "Le monde devient tactile, social, connecté.",
+      "text": "En six ans, le téléphone devient un écran, la vidéo une archive, et la physique trouve la particule qu’elle cherchait depuis 1964.",
+      "speculative": false,
+      "artifacts": [
+        {
+          "id": "telephone-2006",
+          "name": "Téléphone à clapet, 2006",
+          "description": "Appeler, écrire, tenir dans une poche. Il ne fait presque rien, mais il change tout."
+        },
+        {
+          "id": "smartphone-2007",
+          "name": "Premier smartphone tactile, 2007",
+          "description": "Une maquette sans marque : un écran, un bouton, plus de clavier. Le téléphone devient un écran."
+        },
+        {
+          "id": "billet-140",
+          "name": "Billet de 140 signes",
+          "description": "Une bande de papier, cent quarante cases. Le message court devient un média."
+        },
+        {
+          "id": "moniteur",
+          "name": "Moniteur à tube",
+          "description": "Un écran lourd et bombé, au phosphore vert. Le web de 2006 tient dedans."
+        },
+        {
+          "id": "badge-nuit-2007",
+          "name": "Badge de la première Nuit, 2007",
+          "description": "Une création du musée : 202 étudiants, une nuit, des défis."
+        }
+      ],
+      "accessibility": [
+        "Chaque objet a une étiquette texte et une description.",
+        "La salle est entièrement consultable en galerie 2D."
+      ]
+    },
+    {
+      "id": "reseaux",
+      "name": "Salle des Réseaux",
+      "years": [
+        2013,
+        2019
+      ],
+      "promise": "Tout se connecte. Tout se mesure. Tout se discute.",
+      "text": "Les données circulent, les accords se signent, les ondes gravitationnelles se font entendre. Et l’Europe écrit que vos données vous appartiennent.",
+      "speculative": false,
+      "artifacts": [
+        {
+          "id": "baie-serveurs",
+          "name": "Baie de serveurs",
+          "description": "Des voyants qui clignotent derrière une grille : le cloud a une adresse, et il consomme."
+        },
+        {
+          "id": "modele-crispr",
+          "name": "Modèle CRISPR",
+          "description": "Une double hélice de laiton et une paire de ciseaux de verre. Découper l’ADN avec précision."
+        },
+        {
+          "id": "miroir-ligo",
+          "name": "Miroir d’interféromètre",
+          "description": "Un disque de silice suspendu. En 2015, il a bougé d’une fraction de la taille d’un proton."
+        },
+        {
+          "id": "plateau-go",
+          "name": "Plateau de go, 2016",
+          "description": "Dix-neuf lignes sur dix-neuf. Une machine y gagne 4 parties à 1."
+        },
+        {
+          "id": "cle-rgpd",
+          "name": "Clé de laiton, 2018",
+          "description": "Une clé gravée « vos données ». Le RGPD s’applique dans toute l’Union."
+        }
+      ],
+      "accessibility": [
+        "Pas de clignotement dans les vitrines animées.",
+        "Les animations s’arrêtent si vous réduisez les mouvements."
+      ]
+    },
+    {
+      "id": "resilience",
+      "name": "Salle de la Résilience",
+      "years": [
+        2020,
+        2025
+      ],
+      "promise": "Le monde s’arrête. Le monde apprend.",
+      "text": "Une pandémie, des vaccins conçus en moins d’un an, des télescopes qui voient plus loin que jamais, et des records de chaleur qui rappellent l’urgence.",
+      "speculative": false,
+      "artifacts": [
+        {
+          "id": "flacon-arnm",
+          "name": "Flacon scellé, 2020",
+          "description": "Une réplique étiquetée « ARNm ». Trente ans de recherche, un an pour changer d’échelle."
+        },
+        {
+          "id": "masque",
+          "name": "Masque en tissu",
+          "description": "L’objet le plus banal de 2020, devenu pièce de musée."
+        },
+        {
+          "id": "fenetre-visio",
+          "name": "Fenêtre d’appel vidéo",
+          "description": "Une mosaïque de cases vides, sans visage. Le bureau, l’école et la famille dans un écran."
+        },
+        {
+          "id": "thermometre-2024",
+          "name": "Thermomètre de 2024",
+          "description": "Gravé +1,28 °C : l’année la plus chaude jamais mesurée par la NASA."
+        }
+      ],
+      "accessibility": [
+        "Salle calme : pas d’image choquante.",
+        "Avertissement : il est question de la pandémie."
+      ]
+    },
+    {
+      "id": "anniversaire",
+      "name": "Salle du 20e anniversaire",
+      "years": [
+        2026,
+        2026
+      ],
+      "promise": "Vingt ans de nuits, une communauté.",
+      "text": "En 2007, 202 étudiants passaient leur première Nuit de l’Info. En 2026, la 20e édition. Ce musée est notre carte postale : ce que nous avons réussi, ce que nous avons raté, ce que nous espérons.",
+      "speculative": false,
+      "artifacts": [
+        {
+          "id": "mur-editions",
+          "name": "Le mur des 20 éditions",
+          "description": "De 2007 à 2026, une plaque par édition."
+        },
+        {
+          "id": "medaille-20",
+          "name": "Médaille « 20 ans »",
+          "description": "Une création du musée, frappée pour la 20e édition."
+        },
+        {
+          "id": "affiche-2026",
+          "name": "Affiche de la 20e Nuit",
+          "description": "Une création du musée, sans emblème officiel : une horloge arrêtée à 20:46."
+        },
+        {
+          "id": "station-meteo",
+          "name": "Station météo de laiton",
+          "description": "L’Observatoire du climat : température, ozone, niveau des mers."
+        },
+        {
+          "id": "tribune",
+          "name": "La tribune",
+          "description": "Un pupitre pour laisser un message à la génération suivante."
+        }
+      ],
+      "accessibility": [
+        "Les cinq défis sont accessibles au clavier depuis cette salle.",
+        "Aucune donnée personnelle n’est demandée."
+      ]
+    },
+    {
+      "id": "solutions",
+      "name": "Salle des Solutions",
+      "years": [
+        2027,
+        2035
+      ],
+      "promise": "Le futur n’est pas une fatalité. C’est un chantier.",
+      "text": "Ici, le musée ne prédit pas. Il propose. Chaque plaque a deux faces : le constat, puis une réponse possible, avec son coût.",
+      "speculative": true,
+      "artifacts": [
+        {
+          "id": "reacteur-maquette",
+          "name": "Petit réacteur à fusion",
+          "description": "Fiction prospective : un tore de laiton, une maquette de recherche."
+        },
+        {
+          "id": "grainotheque",
+          "name": "Grainothèque",
+          "description": "Fiction prospective : des tiroirs de graines locales, prêtées et rendues."
+        },
+        {
+          "id": "telephone-reparable",
+          "name": "Téléphone réparable",
+          "description": "Fiction prospective : six vis, des modules, une note de réparabilité de 10 sur 10."
+        },
+        {
+          "id": "colonne-carbone",
+          "name": "Colonne de capture du carbone",
+          "description": "Fiction prospective : une colonne de verre qui retient le CO₂, avec son compteur vérifié."
+        },
+        {
+          "id": "batterie-sodium",
+          "name": "Batterie sodium-ion",
+          "description": "Fiction prospective : moins de lithium, plus de recyclage."
+        }
+      ],
+      "accessibility": [
+        "Les plaques à deux faces sont lisibles en 2D comme en 3D.",
+        "Chaque entrée porte le badge Fiction prospective."
+      ]
+    },
+    {
+      "id": "horizon",
+      "name": "Salle Horizon",
+      "years": [
+        2036,
+        2046
+      ],
+      "promise": "Et si nous réussissions ?",
+      "text": "Quelques projections scientifiques, beaucoup de fiction prospective. Rien n’est garanti, rien n’est impossible.",
+      "speculative": true,
+      "artifacts": [
+        {
+          "id": "conservateur-holo",
+          "name": "Conservateur holographique",
+          "description": "Fiction prospective : un guide de lumière qui répond aux visiteurs, et dit quand il ne sait pas."
+        },
+        {
+          "id": "serre-lunaire",
+          "name": "Serre lunaire",
+          "description": "Fiction prospective : une cloche de verre, de la lumière, des pousses sous la Lune."
+        },
+        {
+          "id": "recif",
+          "name": "Récif reconstruit",
+          "description": "Fiction prospective : des coraux replantés, une mer qui respire."
+        },
+        {
+          "id": "badge-nuit-2046",
+          "name": "Badge de la 40e Nuit, 2046",
+          "description": "Fiction prospective : un badge imaginé par le musée pour une édition qui n’a pas encore eu lieu."
+        },
+        {
+          "id": "globe-ozone",
+          "name": "Globe de l’ozone",
+          "description": "Projection WMO/UNEP 2022 : retour aux valeurs de 1980 vers 2040, 2045 et 2066 selon les régions."
+        }
+      ],
+      "accessibility": [
+        "Le globe a une alternative textuelle.",
+        "Chaque objet de la salle est étiqueté Fiction prospective ou Projection."
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "pluton-2006",
+      "year": 2006,
+      "month": 8,
+      "title": "Pluton change de catégorie",
+      "summary": "L’Union astronomique internationale définit ce qu’est une planète. Pluton devient une planète naine.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "science"
+      ],
+      "source": "https://www.iau.org/news/pressreleases/detail/iau0603/"
+    },
+    {
+      "id": "youtube-2006",
+      "year": 2006,
+      "month": 10,
+      "title": "La vidéo en ligne devient une archive",
+      "summary": "Google rachète YouTube. Des millions de vidéos amateurs deviennent une mémoire collective.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "tech",
+        "culture"
+      ],
+      "source": "https://googlepress.blogspot.com/2006/10/google-to-acquire-youtube-for-165_09.html"
+    },
+    {
+      "id": "iphone-2007",
+      "year": 2007,
+      "month": 1,
+      "title": "Le téléphone devient un écran",
+      "summary": "Apple présente l’iPhone : un écran tactile qui sert de téléphone, de navigateur et d’appareil photo.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "tech"
+      ],
+      "source": "https://www.apple.com/newsroom/2007/01/09Apple-Reinvents-the-Phone-with-iPhone/"
+    },
+    {
+      "id": "nobel-giec-2007",
+      "year": 2007,
+      "month": 10,
+      "title": "La science du climat reçoit le prix Nobel",
+      "summary": "Le prix Nobel de la paix est attribué au GIEC et à Al Gore pour leur travail sur le changement climatique.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "climate",
+        "society"
+      ],
+      "source": "https://www.nobelprize.org/prizes/peace/2007/summary/"
+    },
+    {
+      "id": "nuit-2007",
+      "year": 2007,
+      "month": 12,
+      "title": "Première Nuit de l’Info",
+      "summary": "Des enseignants de Mulhouse et de Sophia Antipolis lancent une nuit de défis. 202 étudiants y participent.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "nuit"
+      ],
+      "source": "https://www.societe-informatique-de-france.fr/wp-content/uploads/2020/04/1024_15_2020_107.pdf"
+    },
+    {
+      "id": "bitcoin-2008",
+      "year": 2008,
+      "month": 10,
+      "title": "Une monnaie sans banque centrale",
+      "summary": "Un article signé Satoshi Nakamoto décrit Bitcoin, un registre partagé protégé par la cryptographie.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "tech"
+      ],
+      "source": "https://bitcoin.org/bitcoin.pdf"
+    },
+    {
+      "id": "lhc-2008",
+      "year": 2008,
+      "month": 9,
+      "title": "Le Grand collisionneur s’allume",
+      "summary": "Le premier faisceau fait le tour des 27 kilomètres du LHC, au CERN.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "science"
+      ],
+      "source": "https://home.cern/news/press-release/cern/first-beam-lhc-accelerating-science"
+    },
+    {
+      "id": "kepler-2009",
+      "year": 2009,
+      "month": 3,
+      "title": "Kepler cherche d’autres Terres",
+      "summary": "La NASA lance un télescope chargé de compter les planètes autour d’autres étoiles. Il en trouvera des milliers.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "science"
+      ],
+      "source": "https://science.nasa.gov/mission/kepler/"
+    },
+    {
+      "id": "ipad-2010",
+      "year": 2010,
+      "month": 1,
+      "title": "La tablette entre dans les foyers",
+      "summary": "Une nouvelle surface pour lire, dessiner et apprendre, entre le téléphone et l’ordinateur.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "tech"
+      ],
+      "source": "https://www.apple.com/newsroom/2010/01/27Apple-Launches-iPad/"
+    },
+    {
+      "id": "deepwater-2010",
+      "year": 2010,
+      "month": 4,
+      "title": "Deepwater Horizon",
+      "summary": "L’explosion d’une plateforme pétrolière provoque une marée noire dans le golfe du Mexique.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://response.restoration.noaa.gov/oil-and-chemical-spills/significant-incidents/deepwater-horizon-oil-spill"
+    },
+    {
+      "id": "fukushima-2011",
+      "year": 2011,
+      "month": 3,
+      "title": "Fukushima",
+      "summary": "Un séisme et un tsunami provoquent un accident nucléaire majeur au Japon. La sûreté est repensée partout.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "science",
+        "society"
+      ],
+      "source": "https://www.iaea.org/topics/response/fukushima-daiichi-nuclear-accident"
+    },
+    {
+      "id": "crispr-2012",
+      "year": 2012,
+      "month": 6,
+      "title": "Des ciseaux pour l’ADN",
+      "summary": "Emmanuelle Charpentier et Jennifer Doudna publient la méthode CRISPR-Cas9. Elle leur vaudra le prix Nobel en 2020.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "science"
+      ],
+      "source": "https://www.nobelprize.org/prizes/chemistry/2020/summary/"
+    },
+    {
+      "id": "higgs-2012",
+      "year": 2012,
+      "month": 7,
+      "title": "Le boson de Higgs est observé",
+      "summary": "Le CERN confirme une particule prédite depuis 1964.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "science"
+      ],
+      "source": "https://home.cern/science/physics/higgs-boson"
+    },
+    {
+      "id": "curiosity-2012",
+      "year": 2012,
+      "month": 8,
+      "title": "Un laboratoire roule sur Mars",
+      "summary": "Le rover Curiosity se pose dans le cratère Gale et commence à analyser les roches martiennes.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "science"
+      ],
+      "source": "https://science.nasa.gov/mission/msl-curiosity/"
+    },
+    {
+      "id": "sandy-2012",
+      "year": 2012,
+      "month": 10,
+      "title": "L’ouragan Sandy",
+      "summary": "La tempête inonde une partie de New York. Le climat extrême entre dans la ville.",
+      "nature": "reel",
+      "room": "origines",
+      "era": "origines",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://www.nhc.noaa.gov/data/tcr/AL182012_Sandy.pdf"
+    },
+    {
+      "id": "planck-2013",
+      "year": 2013,
+      "month": 3,
+      "title": "La plus vieille lumière",
+      "summary": "Le satellite Planck publie la carte la plus précise du rayonnement émis 380 000 ans après le Big Bang.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "science"
+      ],
+      "source": "https://www.esa.int/Science_Exploration/Space_Science/Planck"
+    },
+    {
+      "id": "philae-2014",
+      "year": 2014,
+      "month": 11,
+      "title": "Philae se pose sur une comète",
+      "summary": "L’Agence spatiale européenne pose un robot sur une comète, à plus de 500 millions de kilomètres.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "science"
+      ],
+      "source": "https://www.esa.int/Science_Exploration/Space_Science/Rosetta"
+    },
+    {
+      "id": "ebola-2014",
+      "year": 2014,
+      "title": "Face à Ebola",
+      "summary": "L’épidémie d’Afrique de l’Ouest mobilise soignants et chercheurs. Un vaccin efficace sera testé pendant la crise.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "society",
+        "science"
+      ],
+      "source": "https://www.who.int/health-topics/ebola"
+    },
+    {
+      "id": "odd-2015",
+      "year": 2015,
+      "month": 9,
+      "title": "Dix-sept objectifs communs",
+      "summary": "Les Nations unies adoptent les Objectifs de développement durable pour 2030.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "society"
+      ],
+      "source": "https://sdgs.un.org/goals"
+    },
+    {
+      "id": "ligo-2015",
+      "year": 2015,
+      "month": 9,
+      "title": "L’espace-temps vibre",
+      "summary": "LIGO détecte pour la première fois des ondes gravitationnelles, cent ans après leur prédiction par Einstein.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "science"
+      ],
+      "source": "https://www.ligo.caltech.edu/news/ligo20160211"
+    },
+    {
+      "id": "pluton-2015",
+      "year": 2015,
+      "month": 7,
+      "title": "Pluton en gros plan",
+      "summary": "La sonde New Horizons survole Pluton et révèle des glaciers et des montagnes.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "science"
+      ],
+      "source": "https://science.nasa.gov/mission/new-horizons/"
+    },
+    {
+      "id": "paris-2015",
+      "year": 2015,
+      "month": 12,
+      "title": "L’Accord de Paris",
+      "summary": "195 délégations s’accordent pour contenir le réchauffement bien en dessous de 2 °C.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://unfccc.int/process-and-meetings/the-paris-agreement"
+    },
+    {
+      "id": "alphago-2016",
+      "year": 2016,
+      "month": 3,
+      "title": "Une machine apprend le go",
+      "summary": "AlphaGo bat Lee Sedol 4 parties à 1. L’apprentissage profond franchit un cap symbolique.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "tech"
+      ],
+      "source": "https://deepmind.google/research/breakthroughs/alphago/"
+    },
+    {
+      "id": "kigali-2016",
+      "year": 2016,
+      "month": 10,
+      "title": "Le Protocole de Montréal s’étend",
+      "summary": "L’amendement de Kigali ajoute les HFC, des gaz qui réchauffent le climat, à la liste des substances à réduire.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://ozone.unep.org/"
+    },
+    {
+      "id": "paris-vigueur-2016",
+      "year": 2016,
+      "month": 11,
+      "title": "L’Accord de Paris entre en vigueur",
+      "summary": "Le seuil de ratifications est atteint en moins d’un an.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://unfccc.int/process-and-meetings/the-paris-agreement"
+    },
+    {
+      "id": "cassini-2017",
+      "year": 2017,
+      "month": 9,
+      "title": "Le grand final de Cassini",
+      "summary": "Après treize ans autour de Saturne, la sonde plonge dans la planète et transmet jusqu’au bout.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "science"
+      ],
+      "source": "https://science.nasa.gov/mission/cassini/"
+    },
+    {
+      "id": "rgpd-2018",
+      "year": 2018,
+      "month": 5,
+      "title": "Vos données vous appartiennent",
+      "summary": "Le règlement général sur la protection des données s’applique dans toute l’Union européenne.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "society",
+        "tech"
+      ],
+      "source": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+    },
+    {
+      "id": "giec-15-2018",
+      "year": 2018,
+      "month": 10,
+      "title": "1,5 °C ou 2 °C",
+      "summary": "Le GIEC montre ce que change un demi-degré : chaleur, récifs, glaces, rendements agricoles.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://www.ipcc.ch/sr15/"
+    },
+    {
+      "id": "trou-noir-2019",
+      "year": 2019,
+      "month": 4,
+      "title": "La première image d’un trou noir",
+      "summary": "Huit radiotélescopes reliés en un seul montrent l’ombre du trou noir de la galaxie M87.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "science"
+      ],
+      "source": "https://eventhorizontelescope.org/press-release-april-10-2019-astronomers-capture-first-image-black-hole"
+    },
+    {
+      "id": "notre-dame-2019",
+      "year": 2019,
+      "month": 4,
+      "title": "Notre-Dame brûle",
+      "summary": "La flèche s’effondre. Des artisans du monde entier se préparent à reconstruire.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "culture"
+      ],
+      "source": "https://www.notredamedeparis.fr/"
+    },
+    {
+      "id": "covid-2019",
+      "year": 2019,
+      "month": 12,
+      "title": "Un nouveau virus",
+      "summary": "Des cas de pneumonie inexpliquée sont signalés à Wuhan. Le monde ne le sait pas encore.",
+      "nature": "reel",
+      "room": "reseaux",
+      "era": "reseaux",
+      "tags": [
+        "science",
+        "society"
+      ],
+      "source": "https://www.who.int/news/item/27-04-2020-who-timeline---covid-19"
+    },
+    {
+      "id": "pandemie-2020",
+      "year": 2020,
+      "month": 3,
+      "title": "Le monde se confine",
+      "summary": "L’OMS qualifie la COVID-19 de pandémie. Les écoles ferment, les écrans s’ouvrent.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "society",
+        "science"
+      ],
+      "source": "https://www.who.int/news/item/27-04-2020-who-timeline---covid-19"
+    },
+    {
+      "id": "arnm-2020",
+      "year": 2020,
+      "month": 12,
+      "title": "Les vaccins à ARN messager",
+      "summary": "Une technologie étudiée depuis trente ans devient un outil mondial en moins d’un an.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "science"
+      ],
+      "source": "https://www.ema.europa.eu/en/news/ema-recommends-first-covid-19-vaccine-authorisation-eu"
+    },
+    {
+      "id": "perseverance-2021",
+      "year": 2021,
+      "month": 2,
+      "title": "Perseverance et Ingenuity",
+      "summary": "Un rover cherche des traces de vie ancienne sur Mars. Un petit hélicoptère y fait le premier vol motorisé sur un autre monde.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "science"
+      ],
+      "source": "https://science.nasa.gov/mission/mars-2020-perseverance/"
+    },
+    {
+      "id": "webb-2021",
+      "year": 2021,
+      "month": 12,
+      "title": "Le télescope James Webb décolle",
+      "summary": "Un miroir de 6,5 mètres part se déplier à 1,5 million de kilomètres de la Terre.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "science"
+      ],
+      "source": "https://science.nasa.gov/mission/webb/"
+    },
+    {
+      "id": "webb-images-2022",
+      "year": 2022,
+      "month": 7,
+      "title": "Les premières images de Webb",
+      "summary": "Des galaxies parmi les plus lointaines jamais observées, et des nébuleuses en infrarouge.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "science"
+      ],
+      "source": "https://science.nasa.gov/mission/webb/"
+    },
+    {
+      "id": "dart-2022",
+      "year": 2022,
+      "month": 9,
+      "title": "Dévier un astéroïde",
+      "summary": "La sonde DART percute un astéroïde et modifie son orbite. La défense planétaire devient concrète.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "science"
+      ],
+      "source": "https://science.nasa.gov/mission/dart/"
+    },
+    {
+      "id": "ia-generative-2022",
+      "year": 2022,
+      "month": 11,
+      "title": "L’IA générative pour tous",
+      "summary": "ChatGPT est ouvert au public. En quelques semaines, des millions de personnes discutent avec un modèle de langage.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "tech",
+        "society"
+      ],
+      "source": "https://openai.com/index/chatgpt/"
+    },
+    {
+      "id": "fusion-2022",
+      "year": 2022,
+      "month": 12,
+      "title": "Une étincelle de fusion",
+      "summary": "Le laboratoire Lawrence Livermore obtient plus d’énergie de fusion que les lasers n’en apportent à la cible.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "science"
+      ],
+      "source": "https://lasers.llnl.gov/"
+    },
+    {
+      "id": "chandrayaan-2023",
+      "year": 2023,
+      "month": 8,
+      "title": "L’Inde près du pôle Sud lunaire",
+      "summary": "Chandrayaan-3 réussit le premier atterrissage près du pôle Sud de la Lune.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "science"
+      ],
+      "source": "https://www.isro.gov.in/Chandrayaan3_Details.html"
+    },
+    {
+      "id": "cop28-2023",
+      "year": 2023,
+      "month": 12,
+      "title": "La transition hors des énergies fossiles",
+      "summary": "Pour la première fois, un accord de COP appelle à s’éloigner des combustibles fossiles.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://unfccc.int/cop28"
+    },
+    {
+      "id": "ai-act-accord-2023",
+      "year": 2023,
+      "month": 12,
+      "title": "Un cadre pour l’IA",
+      "summary": "Le Parlement et le Conseil européens s’accordent sur le règlement sur l’intelligence artificielle.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "tech",
+        "society"
+      ],
+      "source": "https://artificialintelligenceact.eu/"
+    },
+    {
+      "id": "record-2024",
+      "year": 2024,
+      "title": "L’année la plus chaude jamais mesurée",
+      "summary": "+1,28 °C par rapport à la moyenne 1951–1980, selon la NASA.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://science.nasa.gov/earth/explore/earth-indicators/global-temperature/",
+      "figure": {
+        "type": "temperature",
+        "value": 1.28,
+        "baseline": "1951–1980"
+      }
+    },
+    {
+      "id": "mer-2024",
+      "year": 2024,
+      "title": "La mer monte deux fois plus vite",
+      "summary": "En trente ans d’altimétrie satellite, le rythme de hausse du niveau des océans a doublé.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://www.earthdata.nasa.gov/learn/data-in-action/rate-global-sea-level-rise-doubled-during-past-three-decades",
+      "figure": {
+        "type": "ratio",
+        "factor": 2,
+        "from": "1993",
+        "to": "2024"
+      }
+    },
+    {
+      "id": "ai-act-2024",
+      "year": 2024,
+      "month": 8,
+      "title": "Le règlement européen sur l’IA entre en vigueur",
+      "summary": "Ses obligations s’appliquent par étapes, selon le niveau de risque des systèmes.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "tech",
+        "society"
+      ],
+      "source": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+    },
+    {
+      "id": "jo-paris-2024",
+      "year": 2024,
+      "month": 7,
+      "title": "Les Jeux de Paris",
+      "summary": "Paris accueille les Jeux olympiques puis paralympiques, cent ans après 1924.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "culture",
+        "society"
+      ],
+      "source": "https://olympics.com/fr/paris-2024"
+    },
+    {
+      "id": "europa-2024",
+      "year": 2024,
+      "month": 10,
+      "title": "Cap sur Europe",
+      "summary": "La sonde Europa Clipper part étudier l’océan caché sous la glace d’une lune de Jupiter.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "science"
+      ],
+      "source": "https://science.nasa.gov/mission/europa-clipper/"
+    },
+    {
+      "id": "notre-dame-2024",
+      "year": 2024,
+      "month": 12,
+      "title": "Notre-Dame rouvre",
+      "summary": "Cinq ans après l’incendie, la cathédrale rouvre ses portes.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "culture"
+      ],
+      "source": "https://www.notredamedeparis.fr/"
+    },
+    {
+      "id": "chaleur-2025",
+      "year": 2025,
+      "title": "+1,19 °C",
+      "summary": "Moins que 2024, mais à égalité avec 2023 parmi les années les plus chaudes mesurées par la NASA.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://science.nasa.gov/earth/explore/earth-indicators/global-temperature/",
+      "figure": {
+        "type": "temperature",
+        "value": 1.19,
+        "baseline": "1951–1980"
+      }
+    },
+    {
+      "id": "ozone-2025",
+      "year": 2025,
+      "title": "Un petit trou d’ozone",
+      "summary": "Le trou antarctique de 2025 est le 5e plus petit depuis 1992. Le Protocole de Montréal porte ses fruits.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://science.nasa.gov/solar-system/nasa-noaa-rank-2025-ozone-hole-as-5th-smallest-since-1992",
+      "figure": {
+        "type": "rank",
+        "rank": 5,
+        "of": 34,
+        "label": "plus petit depuis 1992"
+      }
+    },
+    {
+      "id": "nuit-2025",
+      "year": 2025,
+      "month": 12,
+      "title": "19e Nuit de l’Info",
+      "summary": "Une nuit de plus pour coder ensemble jusqu’au matin.",
+      "nature": "reel",
+      "room": "resilience",
+      "era": "resilience",
+      "tags": [
+        "nuit"
+      ],
+      "source": "https://www.nuitdelinfo.com"
+    },
+    {
+      "id": "jo-hiver-2026",
+      "year": 2026,
+      "month": 2,
+      "title": "Les Jeux d’hiver de Milan-Cortina",
+      "summary": "Les Alpes italiennes accueillent les Jeux olympiques et paralympiques d’hiver.",
+      "nature": "reel",
+      "room": "anniversaire",
+      "era": "resilience",
+      "tags": [
+        "culture"
+      ],
+      "source": "https://olympics.com/fr/milano-cortina-2026"
+    },
+    {
+      "id": "mondial-2026",
+      "year": 2026,
+      "month": 6,
+      "title": "Une Coupe du monde à trois pays",
+      "summary": "Le Canada, les États-Unis et le Mexique accueillent ensemble la Coupe du monde de football, avec 48 équipes.",
+      "nature": "reel",
+      "room": "anniversaire",
+      "era": "resilience",
+      "tags": [
+        "culture"
+      ],
+      "source": "https://www.fifa.com/"
+    },
+    {
+      "id": "ozone-2026",
+      "year": 2026,
+      "month": 9,
+      "title": "Un grand trou, une guérison en cours",
+      "summary": "Un vortex polaire puissant fait du trou de 2026 le 7e plus grand en 48 ans. La guérison à long terme reste engagée.",
+      "nature": "reel",
+      "room": "anniversaire",
+      "era": "resilience",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://science.nasa.gov/earth/2026-ozone-hole/",
+      "figure": {
+        "type": "rank",
+        "rank": 7,
+        "of": 48,
+        "label": "plus grand en 48 ans"
+      }
+    },
+    {
+      "id": "nuit-2026",
+      "year": 2026,
+      "month": 12,
+      "title": "20e Nuit de l’Info",
+      "summary": "Vingt éditions de code, de partage et de nuits blanches.",
+      "nature": "reel",
+      "room": "anniversaire",
+      "era": "resilience",
+      "tags": [
+        "nuit"
+      ],
+      "source": "https://www.nuitdelinfo.com"
+    },
+    {
+      "id": "code-frugal-2027",
+      "year": 2027,
+      "title": "Le code frugal devient une habitude",
+      "summary": "Mesurer le poids du code avant de le livrer.",
+      "nature": "prospective",
+      "room": "solutions",
+      "era": "solutions",
+      "tags": [
+        "tech",
+        "climate"
+      ],
+      "problem": "Les centres de données consomment une part croissante de l’électricité.",
+      "solution": "Des audits comme GreenSkill rendent la consommation visible. Les équipes suppriment les requêtes inutiles."
+    },
+    {
+      "id": "reparation-2027",
+      "year": 2027,
+      "title": "Réparer plutôt que remplacer",
+      "summary": "Un droit à la réparation étendu à l’électronique.",
+      "nature": "prospective",
+      "room": "solutions",
+      "era": "solutions",
+      "tags": [
+        "tech",
+        "society"
+      ],
+      "problem": "Les appareils jetables s’accumulent.",
+      "solution": "Les indices de réparabilité deviennent contraignants. Pièces et notices sont publiques."
+    },
+    {
+      "id": "sodium-2028",
+      "year": 2028,
+      "title": "Des batteries sans lithium",
+      "summary": "Le sel remplace une partie du lithium.",
+      "nature": "prospective",
+      "room": "solutions",
+      "era": "solutions",
+      "tags": [
+        "tech",
+        "climate"
+      ],
+      "problem": "Le lithium est rare et son extraction coûte cher en eau.",
+      "solution": "Les batteries sodium-ion, moins denses mais abondantes, équipent le stockage fixe."
+    },
+    {
+      "id": "ia-proximite-2028",
+      "year": 2028,
+      "title": "L’IA de proximité",
+      "summary": "Moins de serveurs, plus de vie privée.",
+      "nature": "prospective",
+      "room": "solutions",
+      "era": "solutions",
+      "tags": [
+        "tech"
+      ],
+      "problem": "Chaque requête envoyée au cloud consomme de l’énergie et des données.",
+      "solution": "Des modèles compressés tournent directement sur l’appareil, hors ligne."
+    },
+    {
+      "id": "reseaux-mailles-2029",
+      "year": 2029,
+      "title": "Les réseaux de quartier",
+      "summary": "La résilience se construit à l’échelle de la rue.",
+      "nature": "prospective",
+      "room": "solutions",
+      "era": "solutions",
+      "tags": [
+        "tech",
+        "society"
+      ],
+      "problem": "Les coupures d’électricité et de réseau se multiplient.",
+      "solution": "Des réseaux maillés locaux, partagés entre voisins, tiennent quand le reste tombe."
+    },
+    {
+      "id": "ecrans-modulaires-2029",
+      "year": 2029,
+      "title": "La fin des écrans jetables",
+      "summary": "Un écran conçu pour être ouvert.",
+      "nature": "prospective",
+      "room": "solutions",
+      "era": "solutions",
+      "tags": [
+        "tech"
+      ],
+      "problem": "Les déchets électroniques augmentent chaque année.",
+      "solution": "Des écrans modulaires se démontent, se réparent et se louent."
+    },
+    {
+      "id": "ue-55-2030",
+      "year": 2030,
+      "title": "Objectif européen : −55 %",
+      "summary": "La loi européenne sur le climat fixe une baisse nette d’au moins 55 % des émissions par rapport à 1990.",
+      "nature": "projection",
+      "room": "solutions",
+      "era": "solutions",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://climate.ec.europa.eu/eu-action/european-climate-law_fr",
+      "basis": "Objectif légal de l'Union européenne. Une cible, pas un résultat.",
+      "figure": {
+        "type": "target",
+        "percent": 55,
+        "reference": "1990",
+        "year": 2030
+      }
+    },
+    {
+      "id": "villes-canopees-2030",
+      "year": 2030,
+      "title": "Les villes-canopées",
+      "summary": "Planter de l’ombre.",
+      "nature": "prospective",
+      "room": "solutions",
+      "era": "solutions",
+      "tags": [
+        "climate",
+        "society"
+      ],
+      "problem": "Les vagues de chaleur rendent les villes invivables l’été.",
+      "solution": "Arbres, ombrières et sols perméables rafraîchissent les rues de plusieurs degrés."
+    },
+    {
+      "id": "musee-positif-2031",
+      "year": 2031,
+      "title": "Le musée qui produit son énergie",
+      "summary": "Un bâtiment à énergie positive.",
+      "nature": "prospective",
+      "room": "solutions",
+      "era": "solutions",
+      "tags": [
+        "climate"
+      ],
+      "problem": "Les bâtiments publics consomment beaucoup pour chauffer et éclairer.",
+      "solution": "Toits solaires, isolation et récupération de chaleur : le musée produit plus qu’il ne consomme."
+    },
+    {
+      "id": "photonique-2032",
+      "year": 2032,
+      "title": "Calculer avec la lumière",
+      "summary": "Des photons à la place d’une partie des électrons.",
+      "nature": "prospective",
+      "room": "solutions",
+      "era": "solutions",
+      "tags": [
+        "tech",
+        "science"
+      ],
+      "problem": "Les puces classiques chauffent et plafonnent.",
+      "solution": "Des coprocesseurs photoniques prennent en charge une partie des calculs d’IA."
+    },
+    {
+      "id": "carbone-2033",
+      "year": 2033,
+      "title": "Des puits de carbone vérifiés",
+      "summary": "Retirer du carbone, et le prouver.",
+      "nature": "prospective",
+      "room": "solutions",
+      "era": "solutions",
+      "tags": [
+        "climate",
+        "science"
+      ],
+      "problem": "Le CO₂ s’accumule plus vite que les émissions ne baissent.",
+      "solution": "Forêts, sols et capteurs industriels sont mesurés et contrôlés de façon indépendante."
+    },
+    {
+      "id": "orbite-2034",
+      "year": 2034,
+      "title": "Le ménage en orbite",
+      "summary": "Réparer l’espace aussi.",
+      "nature": "prospective",
+      "room": "solutions",
+      "era": "solutions",
+      "tags": [
+        "science",
+        "tech"
+      ],
+      "problem": "Les débris menacent les satellites utiles.",
+      "solution": "Des missions de capture et de réparation prolongent la vie des satellites."
+    },
+    {
+      "id": "reemploi-2035",
+      "year": 2035,
+      "title": "L’électronique en circuit court",
+      "summary": "Les métaux restent en circulation.",
+      "nature": "prospective",
+      "room": "solutions",
+      "era": "solutions",
+      "tags": [
+        "tech",
+        "climate"
+      ],
+      "problem": "La plupart des métaux des appareils ne sont jamais récupérés.",
+      "solution": "Des ateliers de réemploi et de recyclage local récupèrent cuivre, or et cobalt."
+    },
+    {
+      "id": "chaleur-fatale-2036",
+      "year": 2036,
+      "title": "Les serveurs chauffent les villes",
+      "summary": "La chaleur perdue devient utile.",
+      "nature": "prospective",
+      "room": "horizon",
+      "era": "horizon",
+      "tags": [
+        "tech",
+        "climate"
+      ],
+      "problem": "Les centres de données rejettent leur chaleur dans l’air.",
+      "solution": "Leur chaleur alimente les réseaux de chauffage urbain."
+    },
+    {
+      "id": "eau-2037",
+      "year": 2037,
+      "title": "L’eau douce partagée",
+      "summary": "Chaque litre compte, et se compte.",
+      "nature": "prospective",
+      "room": "horizon",
+      "era": "horizon",
+      "tags": [
+        "climate",
+        "society"
+      ],
+      "problem": "Les sécheresses s’allongent.",
+      "solution": "Réutilisation des eaux usées, cultures sobres et réseaux qui détectent les fuites."
+    },
+    {
+      "id": "materiaux-2038",
+      "year": 2038,
+      "title": "Des emballages qui retournent au sol",
+      "summary": "Un emballage qui disparaît.",
+      "nature": "prospective",
+      "room": "horizon",
+      "era": "horizon",
+      "tags": [
+        "science",
+        "climate"
+      ],
+      "problem": "Le plastique persiste pendant des siècles.",
+      "solution": "Des matériaux compostables remplacent la plupart des emballages à usage unique."
+    },
+    {
+      "id": "fusion-2039",
+      "year": 2039,
+      "title": "Une fusion reliée au réseau",
+      "summary": "Une expérience, pas encore une centrale.",
+      "nature": "prospective",
+      "room": "horizon",
+      "era": "horizon",
+      "tags": [
+        "science"
+      ],
+      "problem": "L’électricité reste en partie carbonée.",
+      "solution": "Un réacteur expérimental injecte pour la première fois de l’électricité de fusion dans un réseau."
+    },
+    {
+      "id": "ozone-monde-2040",
+      "year": 2040,
+      "title": "L’ozone retrouve son niveau de 1980",
+      "summary": "Hors des pôles, la couche d’ozone reviendrait aux valeurs de 1980 vers 2040.",
+      "nature": "projection",
+      "room": "horizon",
+      "era": "horizon",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://csl.noaa.gov/assessments/ozone/2022/",
+      "basis": "Évaluation WMO/UNEP 2022, si le Protocole de Montréal est respecté.",
+      "figure": {
+        "type": "recovery",
+        "year": 2040,
+        "region": "Hors des pôles"
+      }
+    },
+    {
+      "id": "rechauffement-2041",
+      "year": 2041,
+      "title": "Le réchauffement de 2041–2060",
+      "summary": "Dans un scénario intermédiaire, +2,0 °C en moyenne sur 2041–2060 par rapport à 1850–1900, entre +1,6 et +2,5 °C.",
+      "nature": "projection",
+      "room": "horizon",
+      "era": "horizon",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://www.ipcc.ch/report/ar6/wg1/",
+      "basis": "GIEC AR6, scénario SSP2-4.5. Autre référence que les mesures NASA (1951–1980).",
+      "figure": {
+        "type": "temperature-range",
+        "low": 1.6,
+        "best": 2,
+        "high": 2.5,
+        "baseline": "1850–1900"
+      }
+    },
+    {
+      "id": "ia-frugale-2041",
+      "year": 2041,
+      "title": "Une IA petite et auditable",
+      "summary": "Plus petit, plus vérifiable.",
+      "nature": "prospective",
+      "room": "horizon",
+      "era": "horizon",
+      "tags": [
+        "tech",
+        "society"
+      ],
+      "problem": "Quelques modèles géants concentrent le calcul et l’énergie.",
+      "solution": "Des modèles spécialisés, sobres et ouverts à l’audit, tournent localement."
+    },
+    {
+      "id": "medecine-2043",
+      "year": 2043,
+      "title": "Des soins sur mesure",
+      "summary": "Soigner la personne, protéger ses données.",
+      "nature": "prospective",
+      "room": "horizon",
+      "era": "horizon",
+      "tags": [
+        "science",
+        "society"
+      ],
+      "problem": "Les traitements standard conviennent mal à beaucoup de patients.",
+      "solution": "Des thérapies ajustées, avec des données de santé chiffrées et contrôlées par les patients."
+    },
+    {
+      "id": "oceans-2044",
+      "year": 2044,
+      "title": "Des récifs reconstruits",
+      "summary": "La mer se repeuple là où on la laisse respirer.",
+      "nature": "prospective",
+      "room": "horizon",
+      "era": "horizon",
+      "tags": [
+        "climate",
+        "science"
+      ],
+      "problem": "La surpêche et la chaleur blanchissent les récifs.",
+      "solution": "Aires marines protégées et coraux replantés reconstituent des zones entières."
+    },
+    {
+      "id": "ozone-arctique-2045",
+      "year": 2045,
+      "title": "L’Arctique retrouve son ozone",
+      "summary": "Au-dessus de l’Arctique, retour aux valeurs de 1980 vers 2045. L’Antarctique suivrait vers 2066.",
+      "nature": "projection",
+      "room": "horizon",
+      "era": "horizon",
+      "tags": [
+        "climate"
+      ],
+      "source": "https://csl.noaa.gov/assessments/ozone/2022/",
+      "basis": "Évaluation WMO/UNEP 2022, si le Protocole de Montréal est respecté.",
+      "figure": {
+        "type": "recovery",
+        "year": 2045,
+        "region": "Arctique"
+      }
+    },
+    {
+      "id": "nexus-2046",
+      "year": 2046,
+      "title": "NEXUS 0646",
+      "summary": "Le musée est à vous.",
+      "nature": "prospective",
+      "room": "horizon",
+      "era": "horizon",
+      "tags": [
+        "nuit",
+        "culture"
+      ],
+      "problem": "Les souvenirs de vingt ans de réussites s’effacent.",
+      "solution": "Le musée fête ses quarante ans et une nouvelle génération prend la relève."
+    }
+  ],
+  "climate": {
+    "temperature": {
+      "baseline": "moyenne 1951–1980",
+      "unit": "°C",
+      "points": [
+        {
+          "year": 2006,
+          "value": 0.64
+        },
+        {
+          "year": 2010,
+          "value": 0.72
+        },
+        {
+          "year": 2015,
+          "value": 0.93
+        },
+        {
+          "year": 2016,
+          "value": 1.01
+        },
+        {
+          "year": 2020,
+          "value": 1.02
+        },
+        {
+          "year": 2023,
+          "value": 1.17
+        },
+        {
+          "year": 2024,
+          "value": 1.28
+        },
+        {
+          "year": 2025,
+          "value": 1.19
+        }
+      ],
+      "source": "https://science.nasa.gov/earth/explore/earth-indicators/global-temperature/"
+    },
+    "projections": {
+      "period": "2041–2060",
+      "baseline": "1850–1900",
+      "scenarios": [
+        {
+          "id": "ssp126",
+          "code": "SSP1-2.6",
+          "name": "sobriété",
+          "best": 1.7,
+          "low": 1.3,
+          "high": 2.2
+        },
+        {
+          "id": "ssp245",
+          "code": "SSP2-4.5",
+          "name": "transition",
+          "best": 2,
+          "low": 1.6,
+          "high": 2.5
+        },
+        {
+          "id": "ssp585",
+          "code": "SSP5-8.5",
+          "name": "statu quo",
+          "best": 2.4,
+          "low": 1.9,
+          "high": 3
+        }
+      ],
+      "source": "https://www.ipcc.ch/report/ar6/wg1/"
+    },
+    "ozone": {
+      "maxArea": [
+        {
+          "year": 2006,
+          "value": 29.6
+        },
+        {
+          "year": 2007,
+          "value": 25.2
+        },
+        {
+          "year": 2008,
+          "value": 27
+        },
+        {
+          "year": 2009,
+          "value": 24.4
+        },
+        {
+          "year": 2010,
+          "value": 22.6
+        },
+        {
+          "year": 2011,
+          "value": 26.1
+        },
+        {
+          "year": 2012,
+          "value": 21.1
+        },
+        {
+          "year": 2013,
+          "value": 24
+        },
+        {
+          "year": 2014,
+          "value": 24.1
+        },
+        {
+          "year": 2015,
+          "value": 28.2
+        },
+        {
+          "year": 2016,
+          "value": 22.8
+        },
+        {
+          "year": 2017,
+          "value": 19.6
+        },
+        {
+          "year": 2018,
+          "value": 24.8
+        },
+        {
+          "year": 2019,
+          "value": 16.4
+        },
+        {
+          "year": 2020,
+          "value": 24.8
+        },
+        {
+          "year": 2021,
+          "value": 24.8
+        },
+        {
+          "year": 2022,
+          "value": 26.5
+        },
+        {
+          "year": 2023,
+          "value": 26
+        },
+        {
+          "year": 2024,
+          "value": 22.4
+        },
+        {
+          "year": 2025,
+          "value": 22.9
+        },
+        {
+          "year": 2026,
+          "value": 27.1
+        }
+      ],
+      "meanArea": [
+        {
+          "year": 2006,
+          "value": 26.6
+        },
+        {
+          "year": 2007,
+          "value": 22
+        },
+        {
+          "year": 2008,
+          "value": 25.2
+        },
+        {
+          "year": 2009,
+          "value": 22
+        },
+        {
+          "year": 2010,
+          "value": 19.4
+        },
+        {
+          "year": 2011,
+          "value": 24.7
+        },
+        {
+          "year": 2012,
+          "value": 17.8
+        },
+        {
+          "year": 2013,
+          "value": 21
+        },
+        {
+          "year": 2014,
+          "value": 20.9
+        },
+        {
+          "year": 2015,
+          "value": 25.6
+        },
+        {
+          "year": 2016,
+          "value": 20.7
+        },
+        {
+          "year": 2017,
+          "value": 17.4
+        },
+        {
+          "year": 2018,
+          "value": 22.9
+        },
+        {
+          "year": 2019,
+          "value": 9.3
+        },
+        {
+          "year": 2020,
+          "value": 23.5
+        },
+        {
+          "year": 2021,
+          "value": 23.3
+        },
+        {
+          "year": 2022,
+          "value": 23.2
+        },
+        {
+          "year": 2023,
+          "value": 23.1
+        },
+        {
+          "year": 2024,
+          "value": 19.6
+        },
+        {
+          "year": 2025,
+          "value": 18.7
+        },
+        {
+          "year": 2026,
+          "value": 25
+        }
+      ],
+      "minOzone": [
+        {
+          "year": 2006,
+          "value": 84
+        },
+        {
+          "year": 2007,
+          "value": 108
+        },
+        {
+          "year": 2008,
+          "value": 101
+        },
+        {
+          "year": 2009,
+          "value": 97
+        },
+        {
+          "year": 2010,
+          "value": 119
+        },
+        {
+          "year": 2011,
+          "value": 95
+        },
+        {
+          "year": 2012,
+          "value": 124
+        },
+        {
+          "year": 2013,
+          "value": 116
+        },
+        {
+          "year": 2014,
+          "value": 114
+        },
+        {
+          "year": 2015,
+          "value": 101
+        },
+        {
+          "year": 2016,
+          "value": 111
+        },
+        {
+          "year": 2017,
+          "value": 131
+        },
+        {
+          "year": 2018,
+          "value": 102
+        },
+        {
+          "year": 2019,
+          "value": 142
+        },
+        {
+          "year": 2020,
+          "value": 94
+        },
+        {
+          "year": 2021,
+          "value": 92
+        },
+        {
+          "year": 2022,
+          "value": 97
+        },
+        {
+          "year": 2023,
+          "value": 99
+        },
+        {
+          "year": 2024,
+          "value": 107
+        },
+        {
+          "year": 2025,
+          "value": 127
+        }
+      ],
+      "recovery": [
+        {
+          "region": "Hors des pôles",
+          "year": 2040
+        },
+        {
+          "region": "Arctique",
+          "year": 2045
+        },
+        {
+          "region": "Antarctique",
+          "year": 2066
+        }
+      ],
+      "source": "https://ozonewatch.gsfc.nasa.gov/statistics/annual_data.html"
+    },
+    "seaLevel": {
+      "latest": {
+        "value": 115.1,
+        "uncertainty": 4,
+        "date": "novembre 2026",
+        "sourceId": "seaLevelIndicator"
+      },
+      "rate": {
+        "value": 4.4,
+        "unit": "mm/an",
+        "sourceId": "seaLevel2025"
+      },
+      "acceleration": {
+        "factor": 2,
+        "sourceId": "seaLevelRate"
+      },
+      "floor2046": 203,
+      "source": "https://science.nasa.gov/earth/explore/earth-indicators/sea-leve"
+    }
+  },
+  "anniversary": {
+    "editions": [
+      {
+        "number": 1,
+        "year": 2007,
+        "note": "202 étudiants pour la première nuit.",
+        "sourced": true
+      },
+      {
+        "number": 2,
+        "year": 2008,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 3,
+        "year": 2009,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 4,
+        "year": 2010,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 5,
+        "year": 2011,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 6,
+        "year": 2012,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 7,
+        "year": 2013,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 8,
+        "year": 2014,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 9,
+        "year": 2015,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 10,
+        "year": 2016,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 11,
+        "year": 2017,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 12,
+        "year": 2018,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 13,
+        "year": 2019,
+        "note": "Plus de 4 000 participants, 110 écoles, 50 défis.",
+        "sourced": true
+      },
+      {
+        "number": 14,
+        "year": 2020,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 15,
+        "year": 2021,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 16,
+        "year": 2022,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 17,
+        "year": 2023,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 18,
+        "year": 2024,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 19,
+        "year": 2025,
+        "note": "Une nuit, des défis, des équipes.",
+        "sourced": false
+      },
+      {
+        "number": 20,
+        "year": 2026,
+        "note": "La 20e édition. Ce musée.",
+        "sourced": true
+      }
+    ],
+    "numbers": [
+      {
+        "value": "202",
+        "label": "étudiants à la première édition",
+        "year": 2007,
+        "source": "nuitHistory"
+      },
+      {
+        "value": "4 000+",
+        "label": "participants à la 13e édition",
+        "year": 2019,
+        "source": "nuitHistory"
+      },
+      {
+        "value": "110",
+        "label": "écoles en 2019",
+        "year": 2019,
+        "source": "nuitHistory"
+      },
+      {
+        "value": "20",
+        "label": "éditions, de 2007 à 2026",
+        "year": 2026,
+        "source": "nuit"
+      }
+    ]
+  },
+  "challenges": [
+    {
+      "id": "casse-site",
+      "title": "Casse-site",
+      "partner": "Capgemini",
+      "summary": "Un casse-briques réinventé, intégré au musée."
+    },
+    {
+      "id": "cyber-escape",
+      "title": "Cyber Escape",
+      "partner": "Aman Technologies",
+      "summary": "Un escape game de cybersécurité en deux ou trois énigmes."
+    },
+    {
+      "id": "greenskill",
+      "title": "GreenSkill",
+      "partner": "Salvia Développement",
+      "summary": "Une compétence Claude qui repère le code trop gourmand et propose une correction."
+    },
+    {
+      "id": "ia",
+      "title": "IA qu’à demander",
+      "partner": "Cyberg",
+      "summary": "Un serveur MCP relié au site, avec au moins trois outils utiles."
+    },
+    {
+      "id": "televora",
+      "title": "TELEVORA — 30 secondes pour convaincre",
+      "partner": "TELEVORA",
+      "summary": "Un film d’animation original de 30 secondes."
+    }
+  ],
+  "tour": [
+    {
+      "id": "atrium",
+      "roomId": "atrium",
+      "year": 2026,
+      "title": "L’atrium",
+      "caption": "Bienvenue dans le musée des réussites de l’Humanité. Quarante ans, six salles, une ligne du temps.",
+      "duration": 6
+    },
+    {
+      "id": "origines",
+      "roomId": "origines",
+      "year": 2007,
+      "title": "Le tournant tactile",
+      "caption": "Le téléphone devient un écran. Et une première Nuit de l’Info réunit 202 étudiants.",
+      "duration": 6
+    },
+    {
+      "id": "reseaux",
+      "roomId": "reseaux",
+      "year": 2015,
+      "title": "Le monde connecté",
+      "caption": "Ondes gravitationnelles, Accord de Paris, objectifs communs : 2015 est une année charnière.",
+      "duration": 6
+    },
+    {
+      "id": "resilience",
+      "roomId": "resilience",
+      "year": 2020,
+      "title": "La rupture",
+      "caption": "Le monde se confine. Les vaccins à ARN messager arrivent en moins d’un an.",
+      "duration": 6
+    },
+    {
+      "id": "anniversaire",
+      "roomId": "anniversaire",
+      "year": 2026,
+      "title": "La communauté",
+      "caption": "Vingt éditions de la Nuit de l’Info. Les cinq défis de l’année sont exposés ici.",
+      "duration": 6
+    },
+    {
+      "id": "horizon",
+      "roomId": "horizon",
+      "year": 2046,
+      "title": "L’invitation",
+      "caption": "Fiction prospective : un futur possible, pas une prédiction. Le reste dépend de ce que nous construisons.",
+      "duration": 6
+    }
+  ]
+}

@@ -1,0 +1,1044 @@
+/* Part 06 — Nexi, the era-aware archivist.
+   The cartouche floats above the artifact dock. Each era restyles the whole
+   object and panel from the same geometry: phosphor CRT, flat blue, dark glass,
+   warm paper, holographic rings. No imitated assistant trade dress. */
+
+/* ---------- shared skin variables ---------- */
+.nexi-icon,
+.nexi-panel {
+  --nexi-frame: var(--brass-500);
+  --nexi-lens: var(--cyan-300);
+  --nexi-glow: var(--cyan-400);
+  --nexi-surface: var(--ink-800);
+  --nexi-accent: var(--cyan-400);
+}
+
+.nexi-icon--origines,
+.nexi-panel--origines {
+  --nexi-frame: #c9a46a;
+  --nexi-lens: #89f08a;
+  --nexi-glow: #3f8f4a;
+  --nexi-surface: #1a140c;
+  --nexi-accent: #89f08a;
+}
+.nexi-icon--reseaux,
+.nexi-panel--reseaux {
+  --nexi-frame: #7fa9ef;
+  --nexi-lens: #bfe0ff;
+  --nexi-glow: #3a6bd1;
+  --nexi-surface: #0b1424;
+  --nexi-accent: #6fb6ff;
+}
+.nexi-icon--resilience,
+.nexi-panel--resilience {
+  --nexi-frame: #5fe3d6;
+  --nexi-lens: #bff7f1;
+  --nexi-glow: #2bb8ad;
+  --nexi-surface: #0d1424;
+  --nexi-accent: #5fe3d6;
+}
+.nexi-icon--solutions,
+.nexi-panel--solutions {
+  --nexi-frame: #b08a4f;
+  --nexi-lens: #7fae5f;
+  --nexi-glow: #9ccf8a;
+  --nexi-surface: #f7f1e3;
+  --nexi-accent: #5f7d3f;
+}
+.nexi-icon--horizon,
+.nexi-panel--horizon {
+  --nexi-frame: #9af2e9;
+  --nexi-lens: #e8fffd;
+  --nexi-glow: #5fe3d6;
+  --nexi-surface: #0a1420;
+  --nexi-accent: #9af2e9;
+}
+
+/* ---------- the icon ---------- */
+.nexi-icon {
+  display: block;
+  overflow: visible;
+}
+.nexi-icon__halo {
+  fill: var(--nexi-glow);
+  opacity: 0.16;
+  filter: blur(6px);
+}
+.nexi-icon__frame {
+  fill: color-mix(in srgb, var(--nexi-frame) 20%, var(--nexi-surface));
+  stroke: var(--nexi-frame);
+  stroke-width: 2;
+}
+.nexi-icon__bezel {
+  fill: var(--nexi-surface);
+  opacity: 0.82;
+}
+.nexi-icon__screen {
+  fill: rgb(0 0 0 / 0.5);
+  stroke: var(--nexi-frame);
+  stroke-width: 1;
+}
+.nexi-icon__lens {
+  stroke: var(--nexi-lens);
+  stroke-width: 1.4;
+}
+.nexi-icon__ring {
+  fill: none;
+  stroke: var(--nexi-lens);
+  stroke-width: 1.5;
+  opacity: 0.8;
+}
+.nexi-icon__scan {
+  fill: var(--nexi-lens);
+  opacity: 0.38;
+}
+.nexi-icon__label {
+  fill: var(--nexi-frame);
+  opacity: 0.8;
+}
+.nexi-icon__label-line {
+  stroke: var(--nexi-frame);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.nexi-icon__led,
+.nexi-icon__particle {
+  fill: var(--nexi-lens);
+}
+.nexi-icon__node {
+  fill: var(--nexi-accent);
+}
+.nexi-icon__link {
+  fill: none;
+  stroke: var(--nexi-accent);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.nexi-icon__bubble {
+  fill: var(--nexi-lens);
+  opacity: 0.6;
+}
+.nexi-icon__dot {
+  fill: var(--nexi-surface);
+}
+.nexi-icon__leaf {
+  fill: var(--nexi-lens);
+  opacity: 0.82;
+}
+.nexi-icon__leaf-vein {
+  fill: none;
+  stroke: var(--nexi-surface);
+  stroke-width: 1;
+}
+.nexi-icon__orbit {
+  fill: none;
+  stroke: var(--nexi-lens);
+  stroke-width: 1;
+  opacity: 0.42;
+  stroke-dasharray: 2 3;
+  transform-origin: 32px 32px;
+  animation: nexi-orbit 22s linear infinite;
+}
+.nexi-icon__orbit--inner {
+  stroke-dasharray: 1 4;
+  animation-direction: reverse;
+  animation-duration: 16s;
+}
+
+/* ---------- the floating cartouche ---------- */
+.nexi-cartouche {
+  position: fixed;
+  z-index: var(--z-hud);
+  right: clamp(var(--space-4), 3vw, var(--space-6));
+  bottom: calc(clamp(var(--space-4), 4vh, var(--space-6)) + 52px + 14px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation: nexi-arrive 520ms var(--ease-museum) both;
+}
+.nexi-cartouche__button {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 26%, rgb(201 164 106 / 0.2), rgb(var(--surface-rgb) / 0.88) 68%);
+  box-shadow: 0 12px 30px rgb(var(--shadow-rgb) / 0.4);
+  cursor: pointer;
+  transition:
+    transform var(--dur-base) var(--ease-museum),
+    border-color var(--dur-fast) linear,
+    box-shadow var(--dur-base) var(--ease-museum);
+}
+.nexi-cartouche__button:hover,
+.nexi-cartouche__button:focus-visible {
+  transform: translateY(-3px);
+  border-color: var(--brass-400);
+  box-shadow: 0 16px 36px rgb(var(--shadow-rgb) / 0.48);
+}
+.nexi-cartouche__button:focus-visible {
+  outline: 2px solid var(--cyan-400);
+  outline-offset: 3px;
+}
+.nexi-cartouche__button svg {
+  width: 56px;
+  height: 56px;
+}
+.nexi-cartouche__label {
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: rgb(var(--surface-rgb) / 0.82);
+  color: var(--brass-300);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nexi-cartouche--horizon .nexi-cartouche__button {
+  border-color: rgb(154 242 233 / 0.34);
+  background: radial-gradient(circle at 50% 24%, rgb(95 227 214 / 0.2), rgb(8 16 26 / 0.78) 70%);
+  box-shadow: 0 0 34px rgb(95 227 214 / 0.18);
+}
+.nexi-cartouche--origines .nexi-cartouche__button {
+  border-radius: 4px;
+}
+.nexi-cartouche--solutions .nexi-cartouche__button {
+  background: radial-gradient(circle at 50% 24%, rgb(156 207 138 / 0.22), rgb(var(--surface-rgb) / 0.9) 70%);
+}
+
+.nexi-hint {
+  position: fixed;
+  z-index: var(--z-hud);
+  right: clamp(var(--space-4), 3vw, var(--space-6));
+  bottom: calc(clamp(var(--space-4), 4vh, var(--space-6)) + 52px + 14px + 76px);
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  width: min(250px, calc(100vw - 32px));
+  padding: 10px 10px 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgb(var(--surface-rgb) / 0.94);
+  box-shadow: var(--shadow-deep);
+  animation: nexi-hint-in 420ms var(--ease-museum) both;
+}
+.nexi-hint p {
+  margin: 0;
+  color: var(--paper-200);
+  font-size: var(--fs-12);
+  line-height: 1.45;
+}
+.nexi-hint__close {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.nexi-hint__close:hover {
+  color: var(--paper-100);
+}
+
+/* ---------- the travelling guide ---------- */
+.nexi-cartouche--touring {
+  animation: nexi-tour-glide 3.2s var(--ease-museum) infinite;
+}
+.nexi-cartouche--touring .nexi-cartouche__button {
+  border-color: var(--brass-400);
+  box-shadow:
+    0 0 0 1px rgb(201 164 106 / 0.24),
+    0 16px 36px rgb(var(--shadow-rgb) / 0.46),
+    0 0 34px rgb(95 227 214 / 0.2);
+}
+.nexi-cartouche--touring .nexi-cartouche__label {
+  color: var(--cyan-300);
+  border-color: rgb(95 227 214 / 0.4);
+}
+.nexi-tour-bubble {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  width: min(300px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border: 1px solid rgb(95 227 214 / 0.36);
+  border-radius: var(--radius-md);
+  background: rgb(var(--surface-rgb) / 0.96);
+  box-shadow: var(--shadow-deep);
+  animation: nexi-hint-in 300ms var(--ease-museum) both;
+}
+.nexi-tour-bubble__tag {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--cyan-300);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.nexi-tour-bubble p {
+  margin: 0;
+  color: var(--paper-100);
+  font-size: var(--fs-12);
+  line-height: 1.5;
+}
+@keyframes nexi-tour-glide {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  18% { transform: translate(-72px, -34px) rotate(-3deg); }
+  38% { transform: translate(-146px, -10px) rotate(2deg); }
+  58% { transform: translate(-96px, 34px) rotate(3deg); }
+  78% { transform: translate(-18px, 18px) rotate(-1deg); }
+}
+
+/* ---------- the dialog ---------- */
+.nexi-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: clamp(var(--space-4), 3vw, var(--space-6));
+}
+.nexi-dialog__backdrop {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(var(--bg-rgb) / 0.52);
+  backdrop-filter: blur(2px);
+  cursor: default;
+  animation: nexi-fade-in 220ms var(--ease-museum);
+}
+
+.nexi-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(400px, 100%);
+  height: min(700px, 84dvh);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: rgb(var(--surface-rgb) / 0.96);
+  box-shadow: var(--shadow-deep);
+  color: var(--paper-100);
+  animation: nexi-panel-in 360ms var(--ease-museum) both;
+}
+.nexi-panel--origines,
+.nexi-panel--reseaux,
+.nexi-panel--horizon {
+  --line: rgb(201 164 106 / 0.24);
+  --muted: #9aa7bd;
+  color: #f1f4f8;
+}
+.nexi-panel--origines {
+  border-radius: 4px;
+  background: #14110b;
+  border-color: #6f5a35;
+  font-family: var(--font-mono);
+}
+.nexi-panel--origines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgb(0 0 0 / 0.14) 0 1px, transparent 1px 3px);
+  opacity: 0.45;
+}
+.nexi-panel--reseaux {
+  background: linear-gradient(180deg, #0e1a30, #0a1220 60%);
+  border-color: rgb(111 182 255 / 0.34);
+}
+.nexi-panel--resilience {
+  background: rgb(8 12 24 / 0.95);
+  border-color: rgb(95 227 214 / 0.32);
+  box-shadow:
+    var(--shadow-deep),
+    0 0 0 1px rgb(95 227 214 / 0.08);
+}
+.nexi-panel--solutions {
+  --line: rgb(115 84 31 / 0.26);
+  --muted: #5b5a44;
+  color: #20261a;
+  border-color: #c9a46a;
+  background: linear-gradient(180deg, #f8f2e4, #ece2cf);
+}
+.nexi-panel--horizon {
+  border-radius: 18px;
+  background: rgb(9 18 28 / 0.74);
+  border-color: rgb(154 242 233 / 0.3);
+  box-shadow:
+    0 0 60px rgb(95 227 214 / 0.12),
+    var(--shadow-deep);
+  backdrop-filter: blur(14px);
+}
+
+.nexi-panel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.nexi-panel__avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+.nexi-panel__id {
+  min-width: 0;
+}
+.nexi-panel__id h2 {
+  margin: 0;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.nexi-panel__id p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 3px 0 0;
+  font-size: 10.5px;
+}
+.nexi-panel__era {
+  color: var(--nexi-accent);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.nexi-panel__badge {
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--nexi-accent) 40%, transparent);
+  border-radius: 999px;
+  color: var(--nexi-accent);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nexi-panel__controls {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+.nexi-panel__control {
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.nexi-panel__control:hover {
+  color: var(--paper-100);
+  background: color-mix(in srgb, var(--paper-100) 8%, transparent);
+}
+.nexi-panel--origines .nexi-panel__control:hover,
+.nexi-panel--reseaux .nexi-panel__control:hover,
+.nexi-panel--horizon .nexi-panel__control:hover {
+  color: #fff;
+}
+.nexi-panel__control:focus-visible,
+.nexi-chip:focus-visible,
+.nexi-send:focus-visible,
+.nexi-reset:focus-visible {
+  outline: 2px solid var(--cyan-400);
+  outline-offset: 2px;
+}
+
+.nexi-panel--origines .nexi-panel__head {
+  background: linear-gradient(180deg, #c7b795, #a8956f);
+  color: #1a140c;
+  border-bottom-color: #6f5a35;
+}
+.nexi-panel--origines .nexi-panel__id h2,
+.nexi-panel--origines .nexi-panel__era,
+.nexi-panel--origines .nexi-panel__badge {
+  color: #1a140c;
+}
+.nexi-panel--origines .nexi-panel__badge {
+  border-color: rgb(26 20 12 / 0.4);
+}
+.nexi-panel--origines .nexi-panel__control {
+  color: #3b3122;
+}
+
+.nexi-panel__status {
+  margin: 0;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+.nexi-panel--origines .nexi-panel__status {
+  color: #9db88b;
+}
+.nexi-panel--horizon .nexi-panel__status {
+  color: rgb(154 242 233 / 0.72);
+}
+.nexi-panel--solutions .nexi-panel__status {
+  color: #5b5a44;
+}
+
+/* ---------- messages ---------- */
+.nexi-messages {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 120px;
+  margin: 0;
+  padding: 14px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.nexi-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 88%;
+}
+.nexi-msg--nexi {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+.nexi-msg--visitor {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.nexi-msg__bubble {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--paper-100) 6%, transparent);
+}
+.nexi-msg__bubble p {
+  margin: 0;
+  color: inherit;
+  font-size: var(--fs-14);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.nexi-msg--visitor .nexi-msg__bubble {
+  border-color: color-mix(in srgb, var(--brass-500) 34%, transparent);
+  background: color-mix(in srgb, var(--brass-500) 16%, transparent);
+}
+.nexi-msg__source {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--nexi-accent);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.nexi-msg__source:hover {
+  color: var(--brass-300);
+}
+.nexi-msg--nexi .nexi-msg__bubble {
+  animation: nexi-answer 300ms var(--ease-museum) both;
+}
+.nexi-panel--origines .nexi-msg__bubble {
+  border-radius: 2px;
+  border-color: #3b4f2f;
+  background: #0b120a;
+  color: #c8e8b8;
+}
+.nexi-panel--origines .nexi-msg--visitor .nexi-msg__bubble {
+  border-color: #6f5a35;
+  background: #241c10;
+  color: #e7d4a8;
+}
+.nexi-panel--origines .nexi-msg--nexi .nexi-msg__bubble {
+  animation: nexi-type 260ms steps(6) both;
+}
+.nexi-panel--reseaux .nexi-msg--nexi .nexi-msg__bubble {
+  border-radius: 12px 12px 12px 3px;
+  border-color: rgb(111 182 255 / 0.3);
+  background: rgb(58 107 209 / 0.16);
+  animation-name: nexi-slide;
+}
+.nexi-panel--resilience .nexi-msg--nexi .nexi-msg__bubble {
+  animation-name: nexi-pop;
+}
+.nexi-panel--solutions .nexi-msg__bubble {
+  border-color: #d8c9a8;
+  background: #fffaf0;
+  color: #20261a;
+}
+.nexi-panel--solutions .nexi-msg--visitor .nexi-msg__bubble {
+  border-color: #c2d3ae;
+  background: #e8efdc;
+}
+.nexi-panel--solutions .nexi-msg--nexi .nexi-msg__bubble {
+  animation-name: nexi-fade;
+}
+.nexi-panel--horizon .nexi-msg--nexi .nexi-msg__bubble {
+  border-color: rgb(154 242 233 / 0.22);
+  background: rgb(95 227 214 / 0.07);
+  animation-name: nexi-fade;
+}
+.nexi-panel--horizon .nexi-panel__avatar {
+  animation: nexi-float 6s ease-in-out infinite;
+}
+.nexi-panel--solutions .nexi-panel__avatar {
+  animation: nexi-fade 400ms var(--ease-museum) both;
+}
+
+.nexi-typing {
+  display: inline-flex;
+  gap: 4px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--paper-100) 6%, transparent);
+}
+.nexi-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--nexi-accent);
+  animation: nexi-blink 1s infinite ease-in-out;
+}
+.nexi-typing i:nth-child(2) {
+  animation-delay: 140ms;
+}
+.nexi-typing i:nth-child(3) {
+  animation-delay: 280ms;
+}
+
+.nexi-actions,
+.nexi-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.nexi-suggestions {
+  padding: 0 16px 10px;
+}
+.nexi-chip {
+  padding: 5px 9px;
+  border: 1px solid color-mix(in srgb, var(--nexi-accent) 40%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nexi-accent) 8%, transparent);
+  color: var(--nexi-accent);
+  font: inherit;
+  font-size: 11.5px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    background var(--dur-fast) linear,
+    border-color var(--dur-fast) linear,
+    transform var(--dur-fast) var(--ease-museum);
+}
+.nexi-chip:hover {
+  border-color: var(--nexi-accent);
+  background: color-mix(in srgb, var(--nexi-accent) 16%, transparent);
+  transform: translateY(-1px);
+}
+.nexi-chip--suggest {
+  color: var(--muted);
+  border-color: var(--line);
+  background: transparent;
+}
+.nexi-chip--suggest:hover {
+  color: var(--paper-100);
+  border-color: var(--brass-400);
+  background: color-mix(in srgb, var(--brass-500) 8%, transparent);
+}
+.nexi-panel--origines .nexi-chip--suggest:hover,
+.nexi-panel--reseaux .nexi-chip--suggest:hover,
+.nexi-panel--horizon .nexi-chip--suggest:hover {
+  color: #fff;
+}
+
+/* ---------- form ---------- */
+.nexi-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+.nexi-form > label {
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nexi-form__row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.nexi-form textarea {
+  flex: 1 1 auto;
+  min-height: 46px;
+  max-height: 120px;
+  padding: 8px 10px;
+  resize: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgb(var(--deep-rgb) / 0.86);
+  color: var(--paper-100);
+  font: inherit;
+  font-size: var(--fs-14);
+  line-height: 1.4;
+}
+.nexi-form textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+.nexi-form textarea:focus-visible {
+  outline: 2px solid var(--cyan-400);
+  outline-offset: 1px;
+}
+.nexi-send {
+  flex: 0 0 auto;
+  padding: 0 14px;
+  border: 1px solid var(--brass-500);
+  border-radius: 8px;
+  background: var(--brass-grad);
+  color: var(--on-brass);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.nexi-send:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.nexi-form__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 13px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.3;
+}
+.nexi-counter {
+  color: var(--amber-400);
+  font-family: var(--font-mono);
+}
+.nexi-form__hint {
+  text-align: right;
+}
+.nexi-panel--solutions .nexi-form textarea {
+  border-color: #d8c9a8;
+  background: #fffdf7;
+  color: #20261a;
+}
+.nexi-panel--solutions .nexi-form > label,
+.nexi-panel--solutions .nexi-form__meta {
+  color: #5b5a44;
+}
+
+/* ---------- footer / opt-ins ---------- */
+.nexi-panel__foot {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 16px 15px;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-100) 3%, transparent);
+}
+.nexi-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--paper-200);
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.nexi-toggle input {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  accent-color: var(--nexi-accent);
+}
+.nexi-note {
+  margin: 0 0 3px 22px;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.nexi-reset {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.nexi-reset:hover {
+  color: var(--paper-100);
+  border-color: var(--brass-400);
+}
+.nexi-panel--solutions .nexi-toggle {
+  color: #333a2a;
+}
+.nexi-panel--solutions .nexi-note,
+.nexi-panel--solutions .nexi-reset {
+  color: #5b5a44;
+}
+.nexi-panel--origines .nexi-toggle,
+.nexi-panel--reseaux .nexi-toggle,
+.nexi-panel--horizon .nexi-toggle {
+  color: #e7eef8;
+}
+
+/* ---------- /defi/ia page ---------- */
+.nexi-challenge h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-18);
+}
+.nexi-challenge__hero {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--paper-100) 4%, transparent);
+}
+.nexi-challenge__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 92px;
+  height: 92px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, rgb(95 227 214 / 0.16), rgb(var(--surface-rgb) / 0.7) 70%);
+}
+.nexi-challenge__hero h3 {
+  margin: 0 0 var(--space-2);
+}
+.nexi-challenge__hero p {
+  margin: 0;
+  color: var(--paper-200);
+  line-height: 1.55;
+}
+.nexi-challenge__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+.nexi-challenge__table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.nexi-challenge__table {
+  width: 100%;
+  min-width: 540px;
+  border-collapse: collapse;
+  font-size: var(--fs-14);
+}
+.nexi-challenge__table th,
+.nexi-challenge__table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.nexi-challenge__table tr:last-child td {
+  border-bottom: 0;
+}
+.nexi-challenge__table th {
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nexi-challenge__table code {
+  color: var(--cyan-300);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  white-space: nowrap;
+}
+.nexi-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 9.5px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.nexi-tag--action {
+  color: var(--amber-400);
+  border-color: color-mix(in srgb, var(--amber-400) 40%, transparent);
+}
+.nexi-challenge__code {
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgb(var(--deep-rgb) / 0.7);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.nexi-challenge__status {
+  color: var(--muted);
+  font-size: var(--fs-12);
+}
+.nexi-challenge .overlay-copy {
+  margin-top: 0;
+}
+
+/* ---------- motion ---------- */
+@keyframes nexi-arrive {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nexi-hint-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nexi-panel-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nexi-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes nexi-answer {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nexi-slide {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nexi-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  60% { transform: translateY(-1px) scale(1.005); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nexi-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes nexi-type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes nexi-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes nexi-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes nexi-blink {
+  0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-2px); }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 768px) {
+  .nexi-cartouche,
+  .nexi-hint {
+    display: none;
+  }
+  .nexi-dialog {
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0;
+  }
+  .nexi-panel {
+    width: 100%;
+    height: 90dvh;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 18px 18px 0 0;
+    animation-name: nexi-sheet-in;
+  }
+  .nexi-panel__head {
+    padding: 12px 14px;
+  }
+  .nexi-messages {
+    padding: 12px 14px;
+  }
+  .nexi-form {
+    padding: 10px 14px;
+  }
+  .nexi-panel__foot {
+    padding: 10px 14px 16px;
+  }
+  .nexi-challenge__hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@keyframes nexi-sheet-in {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .nexi-cartouche,
+  .nexi-hint,
+  .nexi-dialog__backdrop,
+  .nexi-panel,
+  .nexi-msg__bubble,
+  .nexi-panel__avatar,
+  .nexi-icon__orbit,
+  .nexi-typing i,
+  .nexi-tour-bubble {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.reduce-motion .nexi-cartouche,
+.reduce-motion .nexi-hint,
+.reduce-motion .nexi-dialog__backdrop,
+.reduce-motion .nexi-panel,
+.reduce-motion .nexi-msg__bubble,
+.reduce-motion .nexi-panel__avatar,
+.reduce-motion .nexi-icon__orbit,
+.reduce-motion .nexi-typing i,
+.reduce-motion .nexi-tour-bubble {
+  animation: none !important;
+  transition: none !important;
+}

@@ -1,7 +1,7 @@
 import type { Weapon } from '../../game/types';
 import { ERA_NAMES } from '../../game/weapons';
 
-function Silhouette({ id }: { id: Weapon['id'] }) {
+export function WeaponSilhouette({ id }: { id: Weapon['id'] }) {
   const common = {
     fill: 'none',
     stroke: 'currentColor',
@@ -54,6 +54,16 @@ function Silhouette({ id }: { id: Weapon['id'] }) {
           <path d="M15 49 a24 24 0 0 0 34 0" {...common} opacity="0.7" />
         </svg>
       );
+    case 'rpg':
+      return (
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M8 40 L34 24 h16 l6 8 -6 8 H34z" {...common} />
+          <path d="M14 36 l-6 10" {...common} />
+          <circle cx="54" cy="32" r="3" {...common} />
+          <path d="M28 28 l-4 -6 M40 26 l-2 -6" {...common} opacity="0.7" />
+          <path d="M18 44 l10 6" {...common} opacity="0.7" />
+        </svg>
+      );
   }
 }
 
@@ -68,9 +78,9 @@ interface Props {
 
 export function WeaponCard({ weapon, selected, unlocked, recommended, onSelect, index }: Props) {
   const stats = [
-    { label: 'Vitesse', value: Math.min(1, Math.max(0, (weapon.ballSpeed - 240) / 200)) },
-    { label: 'Impact', value: Math.min(1, weapon.brickHp / 3) },
-    { label: 'Dispersion', value: Math.min(1, weapon.paddleWidth / 190) },
+    { label: 'Puissance', value: Math.min(1, weapon.demolition.damage / 4) },
+    { label: 'Rayon', value: Math.min(1, weapon.demolition.radius / 205) },
+    { label: 'Cadence', value: Math.min(1, Math.max(0, 1 - weapon.demolition.cooldown / 1300)) },
   ];
 
   return (
@@ -96,12 +106,13 @@ export function WeaponCard({ weapon, selected, unlocked, recommended, onSelect, 
       }}
       data-index={index}
     >
-      <span className="weapon-card__era">{ERA_NAMES[weapon.era]}</span>
+      <span className="weapon-card__era">{weapon.bonus ? 'Bonus · 2046' : ERA_NAMES[weapon.era]}</span>
       <span className="weapon-card__silhouette">
-        <Silhouette id={weapon.id} />
+        <WeaponSilhouette id={weapon.id} />
         {!unlocked && <span className="weapon-card__lock" aria-hidden="true">⌑</span>}
       </span>
       <span className="weapon-card__name">{weapon.name}</span>
+      {weapon.bonus ? <span className="weapon-card__badge">Bonus · toujours disponible</span> : null}
       {recommended ? <span className="weapon-card__badge">Recommandé pour {weapon.year}</span> : null}
       <span className="weapon-card__desc">{weapon.description}</span>
       <span className="weapon-card__stats">

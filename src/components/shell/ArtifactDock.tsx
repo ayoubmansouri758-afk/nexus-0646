@@ -1,5 +1,6 @@
 import { useState, type ComponentType, type MouseEvent, type SVGProps } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAssistant } from '../../stores/useAssistant';
 import { useToast } from '../../stores/useToast';
 import { useTimeline } from '../../stores/useTimeline';
 import { useCasse } from '../casse/useCasse';
@@ -29,13 +30,25 @@ export function ArtifactDock() {
   const year = useTimeline((s) => s.currentYear);
   const crack = useCasse((s) => s.crack);
   const strike = useCasse((s) => s.strike);
+  const setAssistantOpen = useAssistant((s) => s.setOpen);
 
   const openArtifact = (a: Artifact, e: MouseEvent<HTMLButtonElement>) => {
+    if (a.id === 'nexi') {
+      setAssistantOpen(true);
+      setOpen(false);
+      return;
+    }
     if (a.id === 'casse') {
-      // Part 05 §3: first click cracks the glass, the next opens the Arsenal.
-      const result = strike({ x: e.clientX, y: e.clientY });
+      // Part 05 §3: first click cracks the glass; the next opens the bottom tool bar.
+      // Keyboard activation has no pointer coordinates: break from the hammer itself.
+      const rect = e.currentTarget.getBoundingClientRect();
+      const keyboard = e.detail === 0 || (e.clientX === 0 && e.clientY === 0);
+      const origin = keyboard
+        ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+        : { x: e.clientX, y: e.clientY };
+      const result = strike(origin);
       if (result === 'crack') push('Un premier coup. La vitre tient encore.');
-      else navigate(a.to);
+      else push('Choisissez un outil dans la barre pour briser la vitre.');
       setOpen(false);
       return;
     }
@@ -65,10 +78,11 @@ export function ArtifactDock() {
         <IconObjects />
         <span>Objets</span>
       </button>
-      {crack ? <p className="dock__hint" role="status">Frapper encore pour ouvrir l’Arsenal</p> : null}
+      {crack ? <p className="dock__hint" role="status">Frapper encore pour choisir un outil</p> : null}
       <ul id="dock-list" className="dock__list">
         {ARTIFACTS.map((a) => {
-          const label = a.id === 'casse' && crack ? 'Frapper encore — ouvrir l’Arsenal' : a.label;
+          const label = a.id === 'casse' && crack ? 'Frapper encore — choisir un outil' : a.label;
+          const tip = a.id === 'casse' ? (crack ? 'Choisir un outil' : 'Casse-site') : label.includes(' : ') ? label.split(' : ')[1]! : label;
           const crackClass = a.id === 'casse' && crack ? ' is-cracked' : '';
           return (
             <li key={a.id}>
@@ -82,7 +96,7 @@ export function ArtifactDock() {
               >
                 <a.Icon />
                 <span className="dock__tip" aria-hidden="true">
-                  {label.includes(' : ') ? label.split(' : ')[1] : label}
+                  {tip}
                 </span>
               </button>
             </li>

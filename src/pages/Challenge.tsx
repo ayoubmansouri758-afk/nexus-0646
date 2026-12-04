@@ -1,5 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { CasseSite } from '../components/casse/CasseSite';
+import { NexiChallenge } from '../components/nexi/NexiChallenge';
 import { MuseumLobby } from '../components/museum/MuseumLobby';
 import { Overlay } from '../components/shell/Overlay';
 import { CHALLENGES, isChallengeId } from '../data/challenges';
@@ -17,6 +18,15 @@ export default function Challenge() {
       <>
         <MuseumLobby />
         <CasseSite />
+      </>
+    );
+  }
+
+  if (challenge.id === 'ia') {
+    return (
+      <>
+        <MuseumLobby />
+        <NexiChallenge />
       </>
     );
   }

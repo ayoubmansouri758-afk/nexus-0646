@@ -1,11 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <style>
-    .c { stroke: #0d1424; } .a { stroke: #9a7437; } .t { fill: #0d1424; } .n { fill: #eef1f6; stroke: #9a7437; }
-    @media (prefers-color-scheme: dark) { .c { stroke: #f4efe4; } .a { stroke: #c9a46a; } .t { fill: #f4efe4; } .n { fill: #05070f; stroke: #c9a46a; } }
+    .c { stroke: #0d1424; } .a { stroke: #9a7437; } .t { fill: #0d1424; } .n { fill: #0d1424; stroke: #9a7437; }
+    @media (prefers-color-scheme: dark) { .c { stroke: #f4efe4; } .a { stroke: #c9a46a; } .t { fill: #f4efe4; } .n { fill: #f4efe4; stroke: #c9a46a; } }
   </style>
-  <circle class="c" cx="100" cy="100" r="90" fill="none" stroke-width="10" />
-  <path class="a" fill="none" stroke-width="6" d="M58 58 L68 34 L132 34 L142 58 M100 34 V12 M58 142 L68 166 L132 166 L142 142 M100 166 V188" />
-  <circle class="n" cx="58" cy="58" r="9" stroke-width="5" /><circle class="n" cx="142" cy="58" r="9" stroke-width="5" />
-  <circle class="n" cx="58" cy="142" r="9" stroke-width="5" /><circle class="n" cx="142" cy="142" r="9" stroke-width="5" />
-  <text class="t" x="100" y="118" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-weight="800" font-size="52">N</text>
+  <circle class="c" cx="100" cy="100" r="90" fill="none" stroke-width="6" />
+  <path class="a" fill="none" stroke-width="4" d="M62 72 L62 54 L80 54 L100 36 L120 54 L138 54 L138 72 M62 128 L62 146 L80 146 L100 164 L120 146 L138 146 L138 128" />
+  <circle class="n" cx="62" cy="72" r="6" stroke-width="3" /><circle class="n" cx="62" cy="54" r="6" stroke-width="3" />
+  <circle class="n" cx="100" cy="36" r="6" stroke-width="3" />
+  <circle class="n" cx="138" cy="54" r="6" stroke-width="3" /><circle class="n" cx="138" cy="72" r="6" stroke-width="3" />
+  <circle class="n" cx="62" cy="128" r="6" stroke-width="3" /><circle class="n" cx="62" cy="146" r="6" stroke-width="3" />
+  <circle class="n" cx="100" cy="164" r="6" stroke-width="3" />
+  <circle class="n" cx="138" cy="146" r="6" stroke-width="3" /><circle class="n" cx="138" cy="128" r="6" stroke-width="3" />
+  <text class="t" x="100" y="112" text-anchor="middle" font-family="Manrope, Arial, sans-serif" font-weight="700" font-size="30" letter-spacing="2.4">NEXUS</text>
 </svg>

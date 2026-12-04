@@ -1,10 +1,11 @@
 const SCRIPT = [
-  { time: '0:00', text: 'Le Casse-site est un casse-briques. Mais ici, la vitre est le musée.' },
-  { time: '0:30', text: 'Premier clic sur le marteau : la vitre craque. L’interface est fragile.' },
-  { time: '1:00', text: 'Deuxième clic : l’Arsenal. Chaque époque a son outil.' },
-  { time: '2:00', text: 'On joue. Les rangées du haut révèlent le matériel sous l’écran.' },
-  { time: '3:30', text: 'La plaque : on ne casse pas pour casser, on regarde à l’intérieur.' },
-  { time: '4:30', text: 'Techniquement : Canvas 2D, 60 fps, clavier et tactile, zéro image lourde.' },
+  { time: '0:00', text: 'Un site de musée, comme les autres. Sauf que votre curseur est devenu un outil.' },
+  { time: '0:20', text: 'Un clic : le logo casse. Un glissement : la page se démonte composant par composant.' },
+  { time: '0:45', text: 'Chaque outil a sa façon de frapper : précision, impulsion, onde de choc.' },
+  { time: '1:10', text: 'Le RPG de 2046 : une roquette, une explosion, plusieurs composants d’un seul coup.' },
+  { time: '1:40', text: 'Le plan de démolition rend la manche entièrement jouable au clavier.' },
+  { time: '2:00', text: 'La plaque : sous la page, le verre, le cuivre, le cobalt, le lithium.' },
+  { time: '2:30', text: 'Technique : DOM réel, Canvas 2D pour les explosions, zéro image lourde.' },
 ];
 
 /** Presentation aid for the 5-minute jury demo (Part 05 §7). Never linked publicly. */

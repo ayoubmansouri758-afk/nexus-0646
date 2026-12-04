@@ -131,9 +131,11 @@ Then copy `CLAUDE.md` and `docs/` into it.
 
 ## Visual identity: logo, themes, visual elements (December 2026)
 
-- **Logo:** the team's "4 ◯NEXUS 4" mark, redrawn as an SVG component (`LogoMark`) and adapted to the
-  museum: glitched "06" + circuit emblem + "46". The original "4 ◯ 4" form is used on the 404 page.
-  Monochrome (`currentColor`), so it follows the theme. The favicon is the emblem alone.
+- **Logo:** the supplied "06 ◯NEXUS 46" circuit mark, redrawn as an SVG component (`LogoMark`):
+  glitched numerals, brass circuit bridges in the emblem, speed lines and an off-grid block. Monochrome
+  (`currentColor`) so it follows the theme; the 404 page uses the same emblem with "4 / 4". The favicon
+  and the PNG lockups/card in `public/brand/` are generated from the same geometry
+  (`tools/brand/render-logo.mjs`).
 - **Themes:** light by default ("the museum by day"), dark on demand (HUD sun/moon button), saved with the
   other preferences. `public/theme-init.js` applies the theme before the first paint: an external file,
   so the CSP can stay `script-src 'self'`. Token names stay semantic (ink = page, paper = text); the light
@@ -171,6 +173,20 @@ Then copy `CLAUDE.md` and `docs/` into it.
   `supabase/seed.sql` and `data/museum.json` (the AI's context, with its rules).
 - The Humanizer skill (blader/humanizer, MIT) is in `.claude/skills/humanizer/` so anyone working on the
   repo with Claude Code can use it on the site copy.
+
+## Part 05–06: Casse-site, Nexi and the live endpoint (December 2026)
+
+- **First hammer blow:** the glass breaks once — a flash, 24 falling shards and a procedural crack —
+  then the overlay removes itself. The "armed" state persists for the session so the next blow opens the
+  bottom tool bar; a stored crack from an older session never leaves the museum looking broken.
+- **Demolition:** the pointer becomes the selected tool, and clicks/drags destroy the components of a mock
+  museum website. Eighteen targets, five era tools plus the bonus RPG, difficulty scaling, combo, score,
+  layers and a keyboard "plan de démolition". Reduced motion keeps the crack but drops shards and shake.
+- **Nexi:** scripted/offline by default with deterministic intents (identity, help, thanks, goodbye,
+  museum, year, era, climate, ozone, sea, challenges, navigation). Unknown questions get an honest menu.
+- **Live answers:** opt-in only. The site calls `${VITE_MCP_URL}/api/nex`; the MCP server exposes
+  `POST /api/nex` with origin allowlist, payload validation, a 12/minute/IP limit and `503` when
+  `GROQ_API_KEY` is absent. Any failure falls back to the scripted answer, so Nexi always replies.
 
 ## Open questions (Appendix B, needed before Part 07 and Part 11)
 

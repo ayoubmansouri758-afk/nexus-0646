@@ -7,6 +7,8 @@ import { mulberry32, newCrackSeed } from '../../game/crack';
 export interface CrackState {
   origin: { x: number; y: number };
   seed: number;
+  /** When the glass broke. The overlay only plays for a short window around it. */
+  at?: number;
 }
 
 const SESSION_KEY = 'casse-crack';
@@ -22,7 +24,8 @@ function loadCrack(): CrackState | null {
     if (typeof x !== 'number' || typeof y !== 'number' || typeof seed !== 'number') return null;
     // validate the seed so a corrupted entry cannot stall the overlay
     mulberry32(seed)();
-    return { origin: { x, y }, seed };
+    const at = typeof parsed.at === 'number' ? parsed.at : undefined;
+    return at ? { origin: { x, y }, seed, at } : { origin: { x, y }, seed };
   } catch {
     return null;
   }
@@ -54,7 +57,7 @@ export const useCasse = create<CasseState>((set, get) => ({
   arsenalOpen: false,
   strike: (origin) => {
     if (!get().crack) {
-      const crack = { origin, seed: newCrackSeed() };
+      const crack = { origin, seed: newCrackSeed(), at: Date.now() };
       saveCrack(crack);
       set({ crack });
       return 'crack';

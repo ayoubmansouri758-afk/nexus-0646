@@ -14,9 +14,14 @@ import { OverlayRoot } from './Overlay';
 import { SkipLink } from './SkipLink';
 import { Timeline } from './Timeline';
 import { ToastRegion } from './ToastRegion';
+import { Arsenal } from '../casse/Arsenal';
 import { CrackOverlay } from '../casse/CrackOverlay';
+import { Nexi } from '../nexi/Nexi';
+import { NexiTour } from '../nexi/NexiTour';
+import { useMcpBridge } from '../../nexi/useMcpBridge';
 import '../../styles/shell.css';
 import '../../styles/casse.css';
+import '../../styles/nexi.css';
 
 export function AppShell() {
   const { pathname } = useLocation();
@@ -25,6 +30,7 @@ export function AppShell() {
   const setReducedMotion = useExperience((s) => s.setReducedMotion);
   const system = useSystemReducedMotion();
   const detour = useMuseum((s) => s.detour);
+  useMcpBridge();
 
   // follow the OS setting unless the visitor chose otherwise in the help panel
   useEffect(() => setReducedMotion(system), [system, setReducedMotion]);
@@ -51,10 +57,13 @@ export function AppShell() {
       </main>
       {inMuseum && <Timeline />}
       {inMuseum && <ArtifactDock />}
+      {inMuseum && <Arsenal />}
       <CrackOverlay />
       {detour && <DetourTransition />}
       <OverlayRoot />
       <ToastRegion />
+      {inMuseum && <Nexi />}
+      {inMuseum && <NexiTour />}
     </div>
   );
 }

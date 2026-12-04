@@ -3,9 +3,28 @@
 
 import type { Era } from '../scenes/eras';
 
-export type WeaponId = 'stylet' | 'ecran' | 'marteau' | 'drone' | 'onde';
+export type WeaponId = 'stylet' | 'ecran' | 'marteau' | 'drone' | 'onde' | 'rpg';
 
 export type Special = 'none' | 'pierce' | 'wide' | 'curve';
+
+/** How a tool breaks the fake website in the Casse-site arena. */
+export type DemolitionMode = 'precision' | 'pulse' | 'smash' | 'beam' | 'wave' | 'rocket';
+
+export interface DemolitionProfile {
+  mode: DemolitionMode;
+  /** Damage dealt to the main target. */
+  damage: number;
+  /** Splash radius in CSS pixels; 0 means a single target. */
+  radius: number;
+  /** Base cooldown between shots, in milliseconds. */
+  cooldown: number;
+  /** Damage dealt to nearby targets inside the radius. */
+  splash: number;
+  /** Short verb shown in the HUD. */
+  verb: string;
+  /** One line for the Arsenal, next to the silhouette. */
+  hint: string;
+}
 
 export interface Weapon {
   id: WeaponId;
@@ -27,6 +46,10 @@ export interface Weapon {
   /** Score multiplier for the era. */
   multiplier: number;
   palette: { body: string; glow: string; trail: string };
+  /** Always unlocked, including before any room is visited (the RPG). */
+  bonus?: boolean;
+  /** Tuning for the cursor-weapon demolition. */
+  demolition: DemolitionProfile;
 }
 
 export type RowKind = 'screen' | 'board' | 'battery';

@@ -161,6 +161,7 @@
 .logo-svg__digit { fill: currentColor; font-family: var(--font-sans); font-weight: 800; letter-spacing: -0.02em; }
 .logo-svg__ring { fill: none; stroke: currentColor; }
 .logo-svg__trace { stroke: var(--logo-accent); }
-.logo-svg__node { fill: var(--ink-950); stroke: var(--logo-accent); stroke-width: 2; }
-.logo-svg__word { fill: currentColor; font-family: var(--font-sans); font-weight: 500; }
+.logo-svg__node { fill: currentColor; stroke: var(--logo-accent); stroke-width: 2; }
+.logo-svg__word { fill: currentColor; font-family: var(--font-sans); font-weight: 600; }
 .logo-svg__speed rect { fill: currentColor; opacity: 0.55; }
+.logo-svg__block { fill: currentColor; }
