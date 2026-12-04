@@ -22,15 +22,24 @@ function Target({ target, as = 'div', className, children }: TargetProps) {
       'data-casse-kind': target.kind,
       'data-casse-layer': target.layer,
       'data-casse-destroyed': target.destroyed ? 'true' : 'false',
+      'data-casse-burning': target.burning ? 'true' : 'false',
       className: cn(
         'casse-target',
         `casse-target--${target.kind}`,
         className,
         target.destroyed && 'is-destroyed',
+        target.burning && 'is-burning',
       ),
       style: { ['--casse-damage' as string]: target.damage },
       'aria-hidden': 'true',
     },
+    target.burning ? (
+      <span className="casse-fire" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+    ) : null,
     children,
   );
 }
@@ -43,12 +52,18 @@ const ORBITS = ['demo-orbit--a', 'demo-orbit--b', 'demo-orbit--c'];
  * weapon can hit; the whole page is decorative for screen readers, which use
  * the keyboard plan in the HUD instead.
  */
-export function DemolitionPage({ targets }: { targets: DemolitionTarget[] }) {
+export function DemolitionPage({
+  targets,
+  damage = 0,
+}: {
+  targets: DemolitionTarget[];
+  damage?: number;
+}) {
   const byId = new Map(targets.map((target) => [target.id, target]));
   const t = (id: string): DemolitionTarget => byId.get(id) ?? targets[0]!;
 
   return (
-    <div className="casse-browser__page">
+    <div className="casse-browser__page" style={{ ['--bg-damage' as string]: damage }}>
       <Target target={t('topbar')} className="demo-topbar">
         <span>NEXUS 0646 · Site non officiel</span>
         <span>La Nuit de l’Info 2026 — 20e édition</span>

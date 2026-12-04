@@ -16,6 +16,7 @@ import { Timeline } from './Timeline';
 import { ToastRegion } from './ToastRegion';
 import { Arsenal } from '../casse/Arsenal';
 import { CrackOverlay } from '../casse/CrackOverlay';
+import { HammerStrike } from '../casse/HammerStrike';
 import { Nexi } from '../nexi/Nexi';
 import { NexiTour } from '../nexi/NexiTour';
 import { useMcpBridge } from '../../nexi/useMcpBridge';
@@ -60,6 +61,7 @@ export function AppShell() {
       {inMuseum && <ArtifactDock />}
       {inMuseum && <Arsenal />}
       <CrackOverlay />
+      <HammerStrike />
       {detour && <DetourTransition />}
       <OverlayRoot />
       <ToastRegion />

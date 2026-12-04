@@ -37,20 +37,20 @@ function useSceneActive(): boolean {
 }
 
 /**
- * The museum's backdrop: the 3D corridor when the device can carry it, the 2D gallery otherwise.
- * The 3D canvas is decorative; the content is in the YearPanel next to it.
+ * The museum's backdrop: the 3D corridor when the device can carry it, the 2D
+ * gallery silently otherwise. The 3D canvas is decorative; the content is in
+ * the YearPanel next to it.
  */
 export function MuseumStage() {
   const webgl = useWebGL();
   const { quality } = useLowPower();
   const reducedMotion = useExperience((s) => s.reducedMotion);
-  const mode = useMuseum((s) => s.mode);
   const degraded = useMuseum((s) => s.degraded);
   const setDegraded = useMuseum((s) => s.setDegraded);
   const push = useToast((s) => s.push);
   const active = useSceneActive();
 
-  const use2d = !webgl || quality === '2d' || mode === '2d' || degraded === '2d';
+  const use2d = !webgl || quality === '2d' || degraded === '2d';
   const q = quality === '2d' ? 'low' : degraded === 'medium' && quality === 'high' ? 'medium' : quality;
 
   useEffect(() => {
@@ -75,20 +75,5 @@ export function MuseumStage() {
         </SceneBoundary>
       )}
     </div>
-  );
-}
-
-/** HUD-level switch between the 3D corridor and the 2D gallery (always available, Part 03 §8). */
-export function StageModeSwitch() {
-  const webgl = useWebGL();
-  const mode = useMuseum((s) => s.mode);
-  const degraded = useMuseum((s) => s.degraded);
-  const setMode = useMuseum((s) => s.setMode);
-  const is2d = mode === '2d' || degraded === '2d';
-  if (!webgl) return null;
-  return (
-    <button type="button" className="stage-switch" aria-pressed={is2d} onClick={() => setMode(is2d ? '3d' : '2d')}>
-      {is2d ? 'Passer en 3D' : 'Galerie 2D'}
-    </button>
   );
 }

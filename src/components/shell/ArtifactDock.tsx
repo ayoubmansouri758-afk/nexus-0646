@@ -1,7 +1,9 @@
 import { useState, type ComponentType, type MouseEvent, type SVGProps } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useExperience } from '../../stores/useExperience';
 import { useToast } from '../../stores/useToast';
 import { useTimeline } from '../../stores/useTimeline';
+import { playHammerArm, playToolClick } from '../../lib/sfx';
 import { useCasse } from '../casse/useCasse';
 import { IconCloud, IconHammer, IconLeaf, IconObjects, IconShield } from './Icons';
 
@@ -27,11 +29,15 @@ export function ArtifactDock() {
 
   const year = useTimeline((s) => s.currentYear);
   const crack = useCasse((s) => s.crack);
+  const armed = useCasse((s) => s.armed);
   const strike = useCasse((s) => s.strike);
+  const audioEnabled = useExperience((s) => s.audioEnabled);
+  const setAudioEnabled = useExperience((s) => s.setAudioEnabled);
 
   const openArtifact = (a: Artifact, e: MouseEvent<HTMLButtonElement>) => {
     if (a.id === 'casse') {
-      // Part 05 §3: first click cracks the glass; the next opens the bottom tool bar.
+      // Part 05 §3: the first click puts the hammer in the visitor's hand;
+      // the next click breaks the glass; after that, the same click opens the tools.
       // Keyboard activation has no pointer coordinates: break from the hammer itself.
       const rect = e.currentTarget.getBoundingClientRect();
       const keyboard = e.detail === 0 || (e.clientX === 0 && e.clientY === 0);
@@ -39,8 +45,20 @@ export function ArtifactDock() {
         ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
         : { x: e.clientX, y: e.clientY };
       const result = strike(origin);
-      if (result === 'crack') push('Un premier coup. La vitre tient encore.');
-      else push('Choisissez un outil dans la barre pour briser la vitre.');
+      if (result === 'arm') {
+        if (!audioEnabled) setAudioEnabled(true);
+        playHammerArm();
+        push(
+          audioEnabled
+            ? 'Marteau en main — cliquez sur la vitre pour frapper.'
+            : 'Marteau en main. Le son s’active pour la vitre — cliquez pour frapper.',
+        );
+      } else if (result === 'crack') {
+        push('La vitre cède. Frappez encore pour choisir un outil.');
+      } else {
+        if (audioEnabled) playToolClick();
+        push('Choisissez un outil dans la barre pour briser la vitre.');
+      }
       setOpen(false);
       return;
     }
@@ -70,12 +88,21 @@ export function ArtifactDock() {
         <IconObjects />
         <span>Objets</span>
       </button>
-      {crack ? <p className="dock__hint" role="status">Frapper encore pour choisir un outil</p> : null}
+      {crack ? (
+        <p className="dock__hint" role="status">Frapper encore pour choisir un outil</p>
+      ) : armed ? (
+        <p className="dock__hint" role="status">Marteau en main : frappez la vitre</p>
+      ) : null}
       <ul id="dock-list" className="dock__list">
         {ARTIFACTS.map((a) => {
-          const label = a.id === 'casse' && crack ? 'Frapper encore — choisir un outil' : a.label;
-          const tip = a.id === 'casse' ? (crack ? 'Choisir un outil' : 'Casse-site') : label.includes(' : ') ? label.split(' : ')[1]! : label;
-          const crackClass = a.id === 'casse' && crack ? ' is-cracked' : '';
+          const label =
+            a.id === 'casse' && crack
+              ? 'Frapper encore — choisir un outil'
+              : a.id === 'casse' && armed
+                ? 'Marteau en main — frapper la vitre'
+                : a.label;
+          const tip = a.id === 'casse' ? (crack ? 'Choisir un outil' : armed ? 'Frapper la vitre' : 'Casse-site') : label.includes(' : ') ? label.split(' : ')[1]! : label;
+          const crackClass = a.id === 'casse' ? (crack ? ' is-cracked' : armed ? ' is-armed' : '') : '';
           return (
             <li key={a.id}>
               <button

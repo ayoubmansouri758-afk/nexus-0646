@@ -8,7 +8,6 @@ import { cn } from '../../lib/cn';
 import { Dialog } from './Dialog';
 import { HelpPanel } from './HelpPanel';
 import { IconHelp, IconMenu, IconMoon, IconSoundOff, IconSoundOn, IconSun } from './Icons';
-import { LogoMark } from './LogoMark';
 
 export function isMuseumPath(pathname: string): boolean {
   return /^\/(musee|salle|defi)(\/|$)/.test(pathname);
@@ -18,7 +17,7 @@ function Logo() {
   return (
     <Link to="/" className="logo" aria-label="NEXUS 0646, retour à l’accueil">
       <span className="logo__mark" aria-hidden="true">
-        <LogoMark />
+        <span className="logo__plaque" />
       </span>
       <span className="logo__tag">Musée des réussites de l’Humanité</span>
     </Link>

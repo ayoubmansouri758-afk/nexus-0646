@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { generateCrack, generateShards } from '../../game/crack';
+import { playGlassShatter } from '../../lib/sfx';
 import { useExperience } from '../../stores/useExperience';
 import { useCasse } from './useCasse';
 
@@ -13,6 +14,8 @@ export function CrackOverlay() {
   const crack = useCasse((s) => s.crack);
   const arsenalOpen = useCasse((s) => s.arsenalOpen);
   const reducedMotion = useExperience((s) => s.reducedMotion);
+  const audioEnabled = useExperience((s) => s.audioEnabled);
+  const soundedAt = useRef(0);
   const [visible, setVisible] = useState(false);
   const [viewport, setViewport] = useState(() =>
     typeof window === 'undefined' ? { w: 1440, h: 900 } : { w: window.innerWidth, h: window.innerHeight },
@@ -41,6 +44,16 @@ export function CrackOverlay() {
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, [visible]);
+
+  // A fresh break gets its crash sound once, even if React runs the effect twice.
+  useEffect(() => {
+    if (!crack?.at || arsenalOpen) return;
+    if (soundedAt.current === crack.at) return;
+    const age = Date.now() - crack.at;
+    if (age < 0 || age > 700) return;
+    soundedAt.current = crack.at;
+    if (audioEnabled) playGlassShatter();
+  }, [crack?.at, crack?.seed, arsenalOpen, audioEnabled]);
 
   if (!crack?.at || !visible) return null;
 

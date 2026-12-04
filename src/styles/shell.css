@@ -41,8 +41,42 @@ main { position: relative; z-index: 1; outline: none; }
 .hud__left { min-width: 0; }
 .hud__right { grid-column: 3; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 .logo { display: inline-flex; align-items: center; gap: var(--space-4); text-decoration: none; color: var(--paper-100); min-width: 0; }
-.logo__mark { display: inline-flex; align-items: center; height: 46px; color: var(--paper-100); }
-.logo:hover .logo__mark { color: var(--brass-300); }
+.logo__mark { display: inline-flex; align-items: center; height: 46px; }
+.logo__plaque {
+  display: block;
+  width: 124px;
+  height: 46px;
+  background: url('/media/nexus-emblem.png') center / contain no-repeat;
+  opacity: 0.9;
+  filter:
+    drop-shadow(0 0 10px rgb(95 227 214 / 0.22))
+    drop-shadow(0 6px 14px rgb(0 0 0 / 0.45));
+  transition:
+    opacity var(--dur-base) var(--ease-museum),
+    filter var(--dur-base) var(--ease-museum),
+    transform var(--dur-base) var(--ease-museum);
+}
+.logo:hover .logo__plaque {
+  opacity: 1;
+  transform: translateY(-1px);
+  filter:
+    drop-shadow(-1px 0 0 rgb(255 90 95 / 0.55))
+    drop-shadow(1px 0 0 rgb(95 227 214 / 0.55))
+    drop-shadow(0 0 16px rgb(201 164 106 / 0.32));
+}
+:root[data-theme='light'] .logo__plaque {
+  opacity: 0.78;
+  filter:
+    invert(1) sepia(0.35) saturate(1.4) brightness(0.55)
+    drop-shadow(0 4px 10px rgb(30 40 60 / 0.18));
+}
+:root[data-theme='light'] .logo:hover .logo__plaque {
+  opacity: 0.95;
+  filter:
+    invert(1) sepia(0.35) saturate(1.6) brightness(0.5)
+    drop-shadow(-1px 0 0 rgb(255 90 95 / 0.4))
+    drop-shadow(1px 0 0 rgb(15 127 138 / 0.4));
+}
 .logo__dot { width: 5px; height: 5px; border-radius: 50%; background: var(--brass-500); box-shadow: 0 0 10px rgb(201 164 106 / 0.8); }
 .logo__num { color: var(--brass-400); }
 .logo__tag { font-size: var(--fs-12); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -63,6 +97,7 @@ main { position: relative; z-index: 1; outline: none; }
   .hud__era { display: none; }
   .hud__badge { display: none; }
   .logo__mark { height: 36px; }
+  .logo__plaque { width: 97px; height: 36px; }
 }
 
 /* ---------- dialog ---------- */

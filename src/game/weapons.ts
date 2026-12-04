@@ -140,6 +140,7 @@ export const WEAPONS: Record<WeaponId, Weapon> = {
     special: 'none',
     multiplier: 1.6,
     bonus: true,
+    fire: true,
     palette: { body: '#ffb347', glow: '#ff8c42', trail: 'rgba(255,140,66,0.55)' },
     demolition: {
       mode: 'rocket',

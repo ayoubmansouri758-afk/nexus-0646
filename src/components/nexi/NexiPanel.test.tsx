@@ -61,7 +61,7 @@ describe('NexiPanel', () => {
     expect(useAssistant.getState().typing).toBe(false);
     expect(screen.getByText(/En 2006/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Aller en 2006' }));
-    expect(useNexiTour.getState()).toMatchObject({ active: true, target: 2006, year: 2026 });
+    expect(useNexiTour.getState()).toMatchObject({ active: true, target: 2006, year: 2006 });
     expect(useAssistant.getState().open).toBe(false);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });

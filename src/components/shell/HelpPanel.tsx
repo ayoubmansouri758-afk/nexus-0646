@@ -10,9 +10,8 @@ const QUALITY_LABEL = { high: 'Élevée', medium: 'Moyenne', low: 'Économe', '2
 export function HelpPanel({ onClose }: { onClose: () => void }) {
   const { reducedMotion, setReducedMotion, lowPower, setLowPower, audioEnabled, setAudioEnabled, reset } = useExperience();
   const { quality: deviceQuality } = useLowPower();
-  const mode = useMuseum((s) => s.mode);
   const degraded = useMuseum((s) => s.degraded);
-  const quality = mode === '2d' || degraded === '2d' ? '2d' : degraded === 'medium' && deviceQuality === 'high' ? 'medium' : deviceQuality;
+  const quality = degraded === '2d' ? '2d' : degraded === 'medium' && deviceQuality === 'high' ? 'medium' : deviceQuality;
   const [confirming, setConfirming] = useState(false);
 
   return (

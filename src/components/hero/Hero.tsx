@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { HERO, TRANSCRIPT } from '../../data/transmission';
 import { useVideoGate } from '../../hooks/useVideoGate';
+import { YEAR_MIN } from '../../scenes/eras';
 import { useExperience } from '../../stores/useExperience';
 import { useMuseum } from '../../stores/useMuseum';
 import { useTimeline } from '../../stores/useTimeline';
@@ -27,11 +28,11 @@ export function Hero() {
   const afterFilm = gate.state === 'cooldown' || gate.state === 'unlocked';
   const watching = gate.state === 'playing' || gate.state === 'paused';
 
-  // the Détour: the clock transition plays over the museum, which lands in 2026
+  // the Détour: the clock transition plays over the museum, which opens in 2006
   const enter = () => {
     videoRef.current?.pause();
     setEntered(true);
-    setYear(2026);
+    setYear(YEAR_MIN);
     startDetour();
     navigate('/musee');
   };

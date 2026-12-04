@@ -5,9 +5,11 @@ import {
   dataLines,
   destroyedCount,
   findTarget,
+  hitBackground,
   layerProgress,
   markShot,
   progress,
+  refreshBurning,
   strike,
   togglePause,
   type DemolitionState,
@@ -15,12 +17,15 @@ import {
   type StrikeOutcome,
 } from '../../game/demolition';
 import type { Difficulty, Weapon } from '../../game/types';
+import { playIgnite } from '../../lib/sfx';
+import { useExperience } from '../../stores/useExperience';
 import { DemolitionFx, type DemolitionFxHandle, type FxPoint } from './DemolitionFx';
 import { DemolitionHUD } from './DemolitionHUD';
 import { DemolitionPage } from './DemolitionPage';
 import { DemolitionPlaque } from './DemolitionPlaque';
 import { DemoScript } from './DemoScript';
 import { HardwareReveal } from './HardwareReveal';
+import { ScreenGlass } from './ScreenGlass';
 import { WeaponCursor, type WeaponCursorHandle } from './WeaponCursor';
 import { Dialog } from '../shell/Dialog';
 
@@ -40,6 +45,7 @@ export function DemolitionGame({ weapon, difficulty, demo, reducedMotion, onQuit
   );
   const [, setVersion] = useState(0);
   const bump = useCallback(() => setVersion((value) => value + 1), []);
+  const audioEnabled = useExperience((s) => s.audioEnabled);
 
   const arenaRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -137,6 +143,11 @@ export function DemolitionGame({ weapon, difficulty, demo, reducedMotion, onQuit
         `${outcome.damaged.length} composant${outcome.damaged.length > 1 ? 's' : ''} endommagé${outcome.damaged.length > 1 ? 's' : ''}`,
       );
     }
+    if (outcome.burning.length > 0) {
+      fragments.push(
+        `${outcome.burning.length} composant${outcome.burning.length > 1 ? 's' : ''} en feu`,
+      );
+    }
     if (outcome.points > 0) fragments.push(`plus ${outcome.points} points`);
     setAnnounce(fragments.length ? `${fragments.join(', ')}.` : 'Tir dans le vide.');
   }, [state]);
@@ -155,6 +166,7 @@ export function DemolitionGame({ weapon, difficulty, demo, reducedMotion, onQuit
           color: state.weapon.palette.glow,
           power: rocket ? 1.9 : 1,
           reduced: reducedMotion,
+          fire: state.weapon.fire === true,
         });
       }
       if (outcome.destroyed.length > 0) shakePage(rocket ? 2 : 1);
@@ -173,6 +185,7 @@ export function DemolitionGame({ weapon, difficulty, demo, reducedMotion, onQuit
           color: state.weapon.palette.glow,
           power: rocket ? 2 : state.weapon.demolition.mode === 'wave' ? 1.3 : 0.8,
           reduced: reducedMotion,
+          fire: state.weapon.fire === true,
         });
         if (state.radius > 0) {
           fx.ring(impact.x, impact.y, state.weapon.palette.glow, state.radius, reducedMotion);
@@ -223,9 +236,18 @@ export function DemolitionGame({ weapon, difficulty, demo, reducedMotion, onQuit
       const nearby = target ? nearbyFor(aimX, aimY) : [];
       const impact = pagePoint(aimX, aimY);
       const run = runId.current;
+      const backgroundPower =
+        state.weapon.demolition.mode === 'rocket'
+          ? 1.8
+          : state.weapon.demolition.mode === 'wave'
+            ? 1.25
+            : 1;
+
+      if (state.weapon.fire && audioEnabled) playIgnite();
 
       const resolve = () => {
         if (run !== runId.current) return;
+        hitBackground(state, impact.x, impact.y, backgroundPower, Date.now());
         detonate(targetId, nearby, impact);
       };
 
@@ -235,7 +257,7 @@ export function DemolitionGame({ weapon, difficulty, demo, reducedMotion, onQuit
           (viewport?.left ?? 0) + 26,
           (viewport?.bottom ?? aimY) - 24,
         );
-        setAnnounce('Roquette partie.');
+        setAnnounce(state.weapon.fire ? 'Roquette incendiaire partie.' : 'Roquette partie.');
         fxRef.current?.rocket(
           from,
           impact,
@@ -248,11 +270,12 @@ export function DemolitionGame({ weapon, difficulty, demo, reducedMotion, onQuit
           color: state.weapon.palette.glow,
           power: state.weapon.demolition.mode === 'wave' ? 1.2 : 0.6,
           reduced: reducedMotion,
+          fire: state.weapon.fire === true,
         });
         resolve();
       }
     },
-    [state, bump, targetElement, targetAt, nearbyFor, pagePoint, detonate, reducedMotion],
+    [state, bump, targetElement, targetAt, nearbyFor, pagePoint, detonate, reducedMotion, audioEnabled],
   );
 
   const restart = useCallback(() => {
@@ -330,6 +353,15 @@ export function DemolitionGame({ weapon, difficulty, demo, reducedMotion, onQuit
     };
   }, []);
 
+  // Fire weapons leave components burning for a few seconds. The interval only
+  // re-renders when a fire dies out, not on every tick.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (refreshBurning(state, Date.now())) bump();
+    }, 400);
+    return () => window.clearInterval(timer);
+  }, [state, bump]);
+
   useEffect(() => {
     if (state.status !== 'won') {
       setShowPlaque(false);
@@ -387,7 +419,12 @@ export function DemolitionGame({ weapon, difficulty, demo, reducedMotion, onQuit
             </div>
             <div ref={viewportRef} className="casse-browser__viewport">
               <div ref={stageRef} className="casse-browser__stage">
-                <DemolitionPage targets={state.targets} />
+                <ScreenGlass
+                  damage={state.backgroundDamage}
+                  broken={state.backgroundBroken}
+                  hits={state.backgroundHits}
+                />
+                <DemolitionPage targets={state.targets} damage={state.backgroundDamage} />
                 <DemolitionFx ref={fxRef} />
               </div>
             </div>

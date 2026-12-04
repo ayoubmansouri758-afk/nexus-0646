@@ -10,6 +10,8 @@ export interface BurstOptions {
   /** 1 = normal, 2 = RPG-scale. */
   power?: number;
   reduced?: boolean;
+  /** Adds flames and embers on top of the sparks. */
+  fire?: boolean;
 }
 
 export interface DemolitionFxHandle {
@@ -23,10 +25,11 @@ export interface DemolitionFxHandle {
     onArrive: () => void,
     reduced?: boolean,
   ) => void;
+  ignite: (x: number, y: number, color: string, power?: number, reduced?: boolean) => void;
   clear: () => void;
 }
 
-type ParticleKind = 'spark' | 'debris' | 'smoke' | 'ring' | 'text';
+type ParticleKind = 'spark' | 'debris' | 'smoke' | 'ring' | 'text' | 'flame';
 
 interface Particle {
   kind: ParticleKind;
@@ -216,6 +219,17 @@ export const DemolitionFx = forwardRef<DemolitionFxHandle>(function DemolitionFx
         ctx.font = '700 16px "Manrope", system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(p.text ?? '', p.x, p.y);
+      } else if (p.kind === 'flame') {
+        const radius = p.size * (0.55 + (1 - alpha) * 1.05);
+        const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+        gradient.addColorStop(0, `rgba(255, 247, 210, ${Math.min(1, alpha * 1.1)})`);
+        gradient.addColorStop(0.35, p.color);
+        gradient.addColorStop(1, 'rgba(120, 20, 0, 0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, radius, 0, TAU);
+        ctx.fill();
       }
     }
 
@@ -242,10 +256,51 @@ export const DemolitionFx = forwardRef<DemolitionFxHandle>(function DemolitionFx
     raf.current = requestAnimationFrame(step);
   };
 
+  const addFlames = (x: number, y: number, color: string, power: number, reduced: boolean) => {
+    const flames = reduced ? 3 : Math.round(6 + 10 * power);
+    for (let i = 0; i < flames; i += 1) {
+      const spread = 10 + power * 14;
+      particles.current.push({
+        kind: 'flame',
+        x: x + (Math.random() - 0.5) * spread,
+        y: y + (Math.random() - 0.5) * spread * 0.6,
+        vx: (Math.random() - 0.5) * 44,
+        vy: -42 - Math.random() * 88 * Math.sqrt(power),
+        life: 0.45 + Math.random() * 0.5,
+        max: 0.95,
+        size: (8 + Math.random() * 12) * Math.sqrt(power),
+        color: i % 2 ? 'rgba(255, 179, 71, 0.82)' : 'rgba(255, 90, 40, 0.86)',
+        rot: 0,
+        vr: 0,
+        gravity: -30,
+      });
+    }
+    const embers = reduced ? 0 : Math.round(4 + 6 * power);
+    for (let i = 0; i < embers; i += 1) {
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+      const speed = 70 + Math.random() * 170;
+      particles.current.push({
+        kind: 'spark',
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 0.4 + Math.random() * 0.45,
+        max: 0.85,
+        size: 1.6 + Math.random() * 2,
+        color: i % 3 === 0 ? '#fff1b8' : color,
+        rot: 0,
+        vr: 0,
+        gravity: 210,
+      });
+    }
+    ensureLoop();
+  };
+
   useImperativeHandle(
     ref,
     () => ({
-      burst(x, y, { color, power = 1, reduced = false }) {
+      burst(x, y, { color, power = 1, reduced = false, fire = false }) {
         const sparks = reduced ? 7 : Math.round(18 * power);
         const debris = reduced ? 0 : Math.round(9 * power);
         const smoke = reduced ? 2 : Math.round(5 * power);
@@ -301,6 +356,7 @@ export const DemolitionFx = forwardRef<DemolitionFxHandle>(function DemolitionFx
             gravity: -18,
           });
         }
+        if (fire) addFlames(x, y, color, power, reduced);
         ensureLoop();
       },
       ring(x, y, color, radius, reduced = false) {
@@ -351,6 +407,9 @@ export const DemolitionFx = forwardRef<DemolitionFxHandle>(function DemolitionFx
           smokeAt: 0,
         });
         ensureLoop();
+      },
+      ignite(x, y, color, power = 1, reduced = false) {
+        addFlames(x, y, color, power, reduced);
       },
       clear() {
         particles.current = [];

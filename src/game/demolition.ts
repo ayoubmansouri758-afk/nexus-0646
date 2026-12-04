@@ -104,7 +104,25 @@ export interface DemolitionTarget extends TargetSpec {
   destroyed: boolean;
   /** 0 = intact, 1 = rubble. Drives the crack overlay in the DOM. */
   damage: number;
+  /** Set by fire weapons; the DOM draws flames until burnUntil. */
+  burning: boolean;
+  burnUntil: number;
 }
+
+/** One impact on the glass behind the fake page. */
+export interface BackgroundImpact {
+  x: number;
+  y: number;
+  /** 0..2, how hard the shot hit the screen. */
+  power: number;
+  at: number;
+}
+
+/** How long a component keeps burning after a fire hit. */
+export const BURN_DURATION = 5200;
+
+/** The glass is considered broken once enough of the screen has been hit. */
+export const BACKGROUND_BREAK = 0.68;
 
 export interface DemolitionState {
   status: DemolitionStatus;
@@ -124,6 +142,12 @@ export interface DemolitionState {
   endedAt: number | null;
   /** Splash radius in CSS pixels after difficulty scaling. */
   radius: number;
+  /** 0..1: how much of the screen glass behind the page has been hit. */
+  backgroundDamage: number;
+  /** Recent impacts, used to draw the cracks on the glass. */
+  backgroundHits: BackgroundImpact[];
+  /** True once the glass has given way and the hardware is fully visible. */
+  backgroundBroken: boolean;
 }
 
 export interface NearbyTarget {
@@ -141,6 +165,8 @@ export interface StrikeOutcome {
   damaged: string[];
   /** Targets touched by the splash radius (not the aimed one). */
   splash: string[];
+  /** Targets that started (or continued) burning after this strike. */
+  burning: string[];
   points: number;
   combo: number;
   won: boolean;
@@ -153,6 +179,7 @@ export function emptyOutcome(targetId: string | null = null): StrikeOutcome {
     destroyed: [],
     damaged: [],
     splash: [],
+    burning: [],
     points: 0,
     combo: 0,
     won: false,
@@ -191,7 +218,15 @@ export function createDemolition(
 ): DemolitionState {
   const targets: DemolitionTarget[] = DEMOLITION_TARGETS.map((spec) => {
     const maxHp = scaledHp(spec, difficulty);
-    return { ...spec, maxHp, hp: maxHp, destroyed: false, damage: 0 };
+    return {
+      ...spec,
+      maxHp,
+      hp: maxHp,
+      destroyed: false,
+      damage: 0,
+      burning: false,
+      burnUntil: 0,
+    };
   });
 
   const state: DemolitionState = {
@@ -210,6 +245,9 @@ export function createDemolition(
     comboAt: now,
     endedAt: null,
     radius: Math.round(weapon.demolition.radius * DEMOLITION_DIFFICULTY[difficulty].radiusScale),
+    backgroundDamage: 0,
+    backgroundHits: [],
+    backgroundBroken: false,
   };
 
   if (demo) preloadDemo(state);
@@ -262,15 +300,24 @@ export function markShot(state: DemolitionState, now = Date.now()): boolean {
   return true;
 }
 
+function ignite(target: DemolitionTarget, now: number, outcome: StrikeOutcome): void {
+  target.burning = true;
+  target.burnUntil = Math.max(target.burnUntil, now + BURN_DURATION);
+  if (!outcome.burning.includes(target.id)) outcome.burning.push(target.id);
+}
+
 function applyDamage(
   target: DemolitionTarget,
   damage: number,
   splash: boolean,
   outcome: StrikeOutcome,
+  fire: boolean,
+  now: number,
 ): void {
   if (target.destroyed) return;
   target.hp = Math.max(0, target.hp - damage);
   target.damage = target.maxHp > 0 ? 1 - target.hp / target.maxHp : 1;
+  if (fire) ignite(target, now, outcome);
   if (splash) outcome.splash.push(target.id);
   if (target.hp <= 0) {
     target.destroyed = true;
@@ -304,7 +351,7 @@ export function strike(
   outcome.hit = true;
   state.hits += 1;
 
-  applyDamage(target, profile.damage, false, outcome);
+  applyDamage(target, profile.damage, false, outcome, Boolean(state.weapon.fire), now);
 
   if (state.radius > 0 && profile.splash > 0) {
     const within = nearby
@@ -316,7 +363,7 @@ export function strike(
       const falloff = 1 - n.distance / state.radius;
       const damage = profile.splash * Math.max(0, falloff);
       if (damage <= 0) continue;
-      applyDamage(other, damage, true, outcome);
+      applyDamage(other, damage, true, outcome, Boolean(state.weapon.fire), now);
     }
   }
 
@@ -343,6 +390,37 @@ export function strike(
     state.endedAt = now;
   }
   return outcome;
+}
+
+/**
+ * Chip the glass behind the fake page. Every shot leaves a mark; after enough
+ * impacts the glass gives way and the hardware underneath is fully visible.
+ */
+export function hitBackground(
+  state: DemolitionState,
+  x: number,
+  y: number,
+  power = 1,
+  now = Date.now(),
+): void {
+  state.backgroundHits.push({ x, y, power, at: now });
+  if (state.backgroundHits.length > 40) {
+    state.backgroundHits.splice(0, state.backgroundHits.length - 40);
+  }
+  state.backgroundDamage = Math.min(1, state.backgroundDamage + 0.055 * power);
+  if (state.backgroundDamage >= BACKGROUND_BREAK) state.backgroundBroken = true;
+}
+
+/** Drop fires that have burned out. Returns true when at least one changed. */
+export function refreshBurning(state: DemolitionState, now = Date.now()): boolean {
+  let changed = false;
+  for (const target of state.targets) {
+    if (target.burning && now >= target.burnUntil) {
+      target.burning = false;
+      changed = true;
+    }
+  }
+  return changed;
 }
 
 export function togglePause(state: DemolitionState): void {

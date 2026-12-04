@@ -76,7 +76,7 @@
   :root { --hud-height: 60px; }
 }
 
-/* ---------- light theme (default) ----------
+/* ---------- light theme (optional switch) ----------
    A museum by day: cool paper walls, ink text, darker brass and teal so text keeps ≥ 4.5:1.
    The names stay semantic: "ink" is the page, "paper" is the text, whatever the theme. */
 :root[data-theme="light"] {

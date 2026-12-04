@@ -2,17 +2,12 @@ import { create } from 'zustand';
 import { storage } from '../lib/storage';
 import type { Era } from '../scenes/eras';
 
-export type StageMode = 'auto' | '3d' | '2d';
-
 export interface MuseumState {
   /** The clock/portal transition is playing. */
   detour: boolean;
   startDetour: () => void;
   endDetour: () => void;
 
-  /** Visitor's choice between the 3D corridor and the 2D gallery. */
-  mode: StageMode;
-  setMode: (m: StageMode) => void;
   /** Set by the FPS watchdog: 'medium' after 3 s under 45 fps, '2d' after 5 s under 30 fps. */
   degraded: null | 'medium' | '2d';
   setDegraded: (d: null | 'medium' | '2d') => void;
@@ -29,7 +24,6 @@ export interface MuseumState {
   setTourPaused: (paused: boolean) => void;
 }
 
-const savedMode = storage.get<StageMode>('stage-mode', 'auto');
 const savedVisited = storage.get<Era[]>('visited-eras', []);
 
 export const useMuseum = create<MuseumState>((set, get) => ({
@@ -37,11 +31,6 @@ export const useMuseum = create<MuseumState>((set, get) => ({
   startDetour: () => set({ detour: true }),
   endDetour: () => set({ detour: false }),
 
-  mode: savedMode,
-  setMode: (mode) => {
-    storage.set('stage-mode', mode);
-    set({ mode, degraded: mode === '3d' ? null : get().degraded });
-  },
   degraded: null,
   setDegraded: (degraded) => set({ degraded }),
 

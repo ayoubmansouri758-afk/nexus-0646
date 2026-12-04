@@ -1,5 +1,6 @@
-// Part 05 §3 — the three-beat entry state: idle → armed (one crack) → arsenal.
-// The crack survives reloads for the session, as requested by the brief.
+// Part 05 §3 — the three-beat entry state: armed hammer → shattered glass → arsenal.
+// The hammer is the visitor's hand; the first click arms it, the second breaks
+// the glass. The crack survives reloads for the session, as requested by the brief.
 
 import { create } from 'zustand';
 import { mulberry32, newCrackSeed } from '../../game/crack';
@@ -40,11 +41,17 @@ function saveCrack(crack: CrackState | null): void {
   }
 }
 
+type StrikeResult = 'arm' | 'crack' | 'arsenal';
+
 interface CasseState {
   crack: CrackState | null;
+  /** True while the hammer is in the visitor's hand, before the second click. */
+  armed: boolean;
   arsenalOpen: boolean;
-  /** First call cracks the glass; the next opens the arsenal. */
-  strike: (origin: { x: number; y: number }) => 'crack' | 'arsenal';
+  /** First call arms the hammer; the next breaks the glass; after that, opens the arsenal. */
+  strike: (origin: { x: number; y: number }) => StrikeResult;
+  arm: () => void;
+  disarm: () => void;
   openArsenal: () => void;
   closeArsenal: () => void;
   reset: () => void;
@@ -54,21 +61,30 @@ const initialCrack = loadCrack();
 
 export const useCasse = create<CasseState>((set, get) => ({
   crack: initialCrack,
+  armed: false,
   arsenalOpen: false,
   strike: (origin) => {
-    if (!get().crack) {
-      const crack = { origin, seed: newCrackSeed(), at: Date.now() };
-      saveCrack(crack);
-      set({ crack });
-      return 'crack';
+    if (get().crack) {
+      set({ arsenalOpen: true, armed: false });
+      return 'arsenal';
     }
-    set({ arsenalOpen: true });
-    return 'arsenal';
+    if (!get().armed) {
+      set({ armed: true });
+      return 'arm';
+    }
+    const crack = { origin, seed: newCrackSeed(), at: Date.now() };
+    saveCrack(crack);
+    set({ crack, armed: false });
+    return 'crack';
   },
-  openArsenal: () => set({ arsenalOpen: true }),
+  arm: () => {
+    if (!get().crack) set({ armed: true });
+  },
+  disarm: () => set({ armed: false }),
+  openArsenal: () => set({ arsenalOpen: true, armed: false }),
   closeArsenal: () => set({ arsenalOpen: false }),
   reset: () => {
     saveCrack(null);
-    set({ crack: null, arsenalOpen: false });
+    set({ crack: null, armed: false, arsenalOpen: false });
   },
 }));

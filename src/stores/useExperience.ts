@@ -50,10 +50,10 @@ export const useExperience = create<ExperienceState>((set, get) => ({
   reducedMotion: initial.reducedMotion ?? systemReducedMotion(),
   reducedMotionManual: initial.reducedMotion !== undefined,
   lowPower: initial.lowPower ?? deviceIsModest(),
-  // sound is always opt-in
+  // sound is always opt-in, except for the deliberate hammer gesture that enables it
   audioEnabled: initial.audioEnabled ?? false,
-  // the museum opens by day; the dark theme is one click away (theme-init.js applies it before paint)
-  theme: initial.theme === 'dark' ? 'dark' : 'light',
+  // the museum opens at midnight; the light theme is one click away (theme-init.js applies it before paint)
+  theme: initial.theme === 'light' ? 'light' : 'dark',
   setTheme: (theme) => {
     set({ theme });
     document.documentElement.dataset.theme = theme;

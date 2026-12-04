@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { clampYear, YEAR_PRESENT } from '../scenes/eras';
+import { clampYear, YEAR_MIN } from '../scenes/eras';
 
 export interface TimelineState {
   currentYear: number; // 2006..2046
@@ -11,7 +11,8 @@ export interface TimelineState {
 }
 
 export const useTimeline = create<TimelineState>((set, get) => ({
-  currentYear: YEAR_PRESENT,
+  // The visit begins at the first stone: 2006, not the present.
+  currentYear: YEAR_MIN,
   setYear: (year) => set({ currentYear: clampYear(year) }),
   next: () => set({ currentYear: clampYear(get().currentYear + 1) }),
   prev: () => set({ currentYear: clampYear(get().currentYear - 1) }),

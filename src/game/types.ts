@@ -48,6 +48,8 @@ export interface Weapon {
   palette: { body: string; glow: string; trail: string };
   /** Always unlocked, including before any room is visited (the RPG). */
   bonus?: boolean;
+  /** Leaves the struck components burning for a few seconds. */
+  fire?: boolean;
   /** Tuning for the cursor-weapon demolition. */
   demolition: DemolitionProfile;
 }
